@@ -85,7 +85,7 @@ for theme, (font, ink, calendar_ink, panel, accent, radius) in THEMES.items():
                       layout_height="54dp", includeFontPadding="false")
                 clock(face, font, accent, "EEE d MMM", 10, 15, layout_height="24dp")
                 node("ImageView", strip, layout_width="0dp", layout_weight="1.05", layout_height=MATCH,
-                     src=f"@drawable/scene_{theme}", scaleType="centerCrop", importantForAccessibility="no")
+                     src=f"@drawable/vignette_{theme}", scaleType="centerCrop", importantForAccessibility="no")
             else:
                 image(root, f"scene_{theme}")
                 caption = column(root, layout_width=MATCH, layout_height=WRAP, layout_gravity="bottom",
@@ -97,7 +97,7 @@ for theme, (font, ink, calendar_ink, panel, accent, radius) in THEMES.items():
 
 for kind, width, height, preview in (
     ("clock", 2, 2, "plate_duck"), ("calendar", 2, 2, "almanac_duck"),
-    ("view", 4, 2, "scene_duck"), ("large", 4, 4, "scene_duck"),
+    ("view", 4, 2, "vignette_duck"), ("large", 4, 4, "scene_duck"),
 ):
     provider = node("appwidget-provider", configure="com.cockronetwork.baantheme.WidgetConfigActivity",
                     initialLayout=f"@layout/w_{kind}_duck", previewLayout=f"@layout/w_{kind}_duck",
