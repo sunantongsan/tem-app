@@ -51,22 +51,24 @@ class ThemeSetupActivity : AppCompatActivity() {
                     .putExtra(IconInstallActivity.EXTRA_FROM_SETUP, true) // ad comes once at the end of setup instead
             )
         }
-        bindStep(R.id.step3, 3, R.string.step_widgets, R.string.step_widgets_desc, R.string.add_widget) { askWidget() }
+        // icons step removed: themes + widgets only
+        findViewById<View>(R.id.step2).visibility = View.GONE
+        done[1] = true
+        bindStep(R.id.step3, 2, R.string.step_widgets, R.string.step_widgets_desc, R.string.add_widget) { askWidget() }
         findViewById<View>(R.id.btn_finish).setOnClickListener {
             // full-screen ad once the theme is set up (inside the app only)
             if (done.any { it }) Ads.interstitial(this) { finish() } else finish()
         }
 
-        // re-dress everything already on the home screen in this theme
+        // re-dress widgets already on the home screen in this theme
         Prefs.setCurrentTheme(this, theme.id)
         val app = applicationContext
         io.execute {
             val w = WidgetRenderer.retheme(app, theme.id)
-            val i = try { Shortcuts.retheme(app, theme) } catch (e: Exception) { 0 }
             main.post {
-                if (isDestroyed || (w == 0 && i == 0)) return@post
+                if (isDestroyed || w == 0) return@post
                 findViewById<TextView>(R.id.banner).apply {
-                    text = getString(R.string.rethemed, i, w)
+                    text = getString(R.string.rethemed_widgets, w)
                     visibility = View.VISIBLE
                 }
             }

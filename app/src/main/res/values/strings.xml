@@ -47,7 +47,7 @@
     <string name="finish">เสร็จสิ้น</string>
     <string name="setup_all_done">เรียบร้อย ไปดูหน้าจอหลักเลย 🎉</string>
     <string name="setup_title">ใช้ธีม %1$s</string>
-    <string name="setup_sub">ทำ 3 ขั้นนี้ หน้าจอจะเปลี่ยนเป็นธีมนี้ทั้งหมด</string>
+    <string name="setup_sub">ทำ 2 ขั้นนี้ หน้าจอจะเปลี่ยนเป็นธีมนี้</string>
     <string name="step_wall">วอลเปเปอร์</string>
     <string name="step_wall_desc">ตั้งภาพพื้นหลังของธีม</string>
     <string name="step_icons">ไอคอน</string>
@@ -71,21 +71,21 @@
     <string name="perm_msg">มือถือรุ่นนี้ต้องเปิดสิทธิ์ \"ทางลัดหน้าโฮม\" (Home screen shortcuts) ก่อน ไม่อย่างนั้นไอคอนและวิดเจ็ตจะไม่ขึ้นบนหน้าจอ\n\n1. กด \"ไปเปิดสิทธิ์\"\n2. หา \"ทางลัดหน้าโฮม\" แล้วเลือก \"อนุญาตเสมอ\"\n3. กลับมาที่แอป แล้วกด \"เปิดแล้ว\"</string>
     <string name="perm_open">ไปเปิดสิทธิ์</string>
     <string name="perm_done">เปิดแล้ว</string>
-    <string name="perm_row_sub">ต้องเปิดบน Xiaomi, Redmi, Oppo, Vivo</string>
+    <string name="perm_row_sub">ต้องเปิดบน Xiaomi, Redmi, Oppo, Vivo เพื่อเพิ่มวิดเจ็ต</string>
     <string name="backup_title">เก็บวอลเปเปอร์เดิมไว้ไหม?</string>
     <string name="backup_msg">ถ้าอยากกลับเป็นแบบเดิมทีหลัง ให้เลือกรูปวอลเปเปอร์เดิมของคุณจากแกลเลอรีเก็บไว้ (Android ไม่ให้แอปอ่านวอลเปเปอร์ปัจจุบันเอง)</string>
     <string name="backup_pick">เลือกรูปเดิม</string>
     <string name="restore_title">กลับเป็นธีมเดิม</string>
-    <string name="restore_row_sub">คืนวอลเปเปอร์ และปิดไอคอนธีม</string>
-    <string name="restore_msg_backup">จะตั้งวอลเปเปอร์กลับเป็นรูปเดิมที่คุณเก็บไว้ และปิดไอคอนธีมทั้งหมด</string>
-    <string name="restore_msg_default">จะตั้งวอลเปเปอร์กลับเป็นค่าเริ่มต้นของมือถือ (ไม่ได้เก็บรูปเดิมไว้) และปิดไอคอนธีมทั้งหมด</string>
+    <string name="restore_row_sub">คืนวอลเปเปอร์เดิม</string>
+    <string name="restore_msg_backup">จะตั้งวอลเปเปอร์กลับเป็นรูปเดิมที่คุณเก็บไว้ และปิดไอคอนธีมที่เคยวางไว้ (ถ้ามี)</string>
+    <string name="restore_msg_default">จะตั้งวอลเปเปอร์กลับเป็นค่าเริ่มต้นของมือถือ (ไม่ได้เก็บรูปเดิมไว้) และปิดไอคอนธีมที่เคยวางไว้ (ถ้ามี)</string>
     <string name="restore_go">กลับเป็นแบบเดิม</string>
     <string name="restore_done">กลับเป็นแบบเดิมแล้ว</string>
     <string name="restore_after">ไอคอนธีม %1$d ตัวถูกปิดเป็นสีเทาแล้ว กดค้างที่ไอคอนแล้วเลือก \"ลบ\" ได้เลย\n\nวิดเจ็ต: กดค้างที่วิดเจ็ต แล้วเลือก \"ลบ\"</string>
     <string name="icon_disabled_msg">ไอคอนธีมนี้ถูกปิดแล้ว กดค้างแล้วลบได้เลย</string>
     <string name="app_missing">ไม่พบแอปนี้ในเครื่องแล้ว</string>
     <string name="about">เกี่ยวกับบ้านธีม</string>
-    <string name="about_sub">เวอร์ชัน 1.5.3 · Cockro Network</string>
+    <string name="about_sub">เวอร์ชัน 1.6.0 · Cockro Network</string>
     <string name="check_new">ตรวจหาธีมใหม่</string>
     <string name="check_new_sub">โหลดธีมและภาพใหม่ล่าสุด ไม่ต้องอัปเดตแอป</string>
     <string name="checking">กำลังตรวจหาธีมใหม่…</string>
@@ -98,5 +98,6 @@
     <string name="many_msg">ไอคอนธีมเป็นไอคอนที่เพิ่มขึ้นมาอีกตัว (ไอคอนเดิมยังอยู่) ถ้าเพิ่มเยอะ หน้าจอหลักจะมีไอคอนซ้ำหลายหน้าและเลื่อนช้า\n\nแนะนำเลือกเฉพาะแอปที่ใช้บ่อย ไม่เกิน 20 ตัว</string>
     <string name="many_ok">เพิ่มทั้งหมด</string>
     <string name="many_back">กลับไปเลือกใหม่</string>
-    <string name="widget_sent">ส่งวิดเจ็ตไปหน้าจอหลักแล้ว ✓ ถ้ามีหน้าต่างถาม ให้กด \"เพิ่ม\" (กดครั้งเดียวพอ)</string>
+    <string name="widget_sent">ส่งวิดเจ็ตไปหน้าจอหลักแล้ว ✓ (กดครั้งเดียวพอ) มือถือจะวางไว้ในที่ว่าง ถ้าอยู่หน้าท้าย ให้กดค้างแล้วลากมาหน้าแรก</string>
+    <string name="rethemed_widgets">✓ เปลี่ยนวิดเจ็ตที่วางไว้แล้ว %1$d ตัว เป็นธีมนี้ให้แล้ว</string>
 </resources>

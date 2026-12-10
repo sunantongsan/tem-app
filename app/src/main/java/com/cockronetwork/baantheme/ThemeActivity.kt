@@ -48,7 +48,8 @@ class ThemeActivity : AppCompatActivity() {
         showWidgetPreview(R.id.pv_clock, WidgetKind.CLOCK)
         showWidgetPreview(R.id.pv_calendar, WidgetKind.CALENDAR)
         showWidgetPreview(R.id.pv_view, WidgetKind.VIEW)
-        showIconPreview()
+        findViewById<android.view.View>(R.id.pv_icons).visibility = android.view.View.GONE
+        findViewById<android.view.View>(R.id.btn_icons).visibility = android.view.View.GONE
         Ads.banner(this, findViewById(R.id.ad_banner))
 
         findViewById<android.view.View>(R.id.btn_apply).setOnClickListener {

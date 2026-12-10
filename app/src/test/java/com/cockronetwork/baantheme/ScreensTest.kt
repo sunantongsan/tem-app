@@ -39,7 +39,7 @@ class ScreensTest {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         snap(a, "main")
         val nav = a.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.nav)
-        listOf(R.id.tab_widgets to "tab_widgets", R.id.tab_icons to "tab_icons", R.id.tab_settings to "tab_settings").forEach { (id, n) ->
+        listOf(R.id.tab_widgets to "tab_widgets", R.id.tab_settings to "tab_settings").forEach { (id, n) ->
             nav.selectedItemId = id
             snap(a, n)
         }

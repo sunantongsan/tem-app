@@ -89,7 +89,6 @@ class MainActivity : AppCompatActivity() {
         page.removeAllViews()
         when (id) {
             R.id.tab_widgets -> { header.setText(R.string.tab_widgets); page.addView(widgetsPage()) }
-            R.id.tab_icons -> { header.setText(R.string.tab_icons); page.addView(iconsPage()) }
             R.id.tab_settings -> { header.setText(R.string.tab_settings); page.addView(settingsPage()) }
             else -> { header.setText(R.string.app_name); page.addView(themesPage()) }
         }
@@ -234,8 +233,7 @@ class MainActivity : AppCompatActivity() {
             v.setOnClickListener { onClick() }
             col.addView(v)
         }
-        row(R.drawable.ic_apps, R.string.perm_title, R.string.perm_row_sub) { ShortcutPermission.check(this, force = true) {} }
-        row(R.drawable.ic_widget, R.string.two_icons_title, R.string.two_icons_row_sub) { Help.twoIcons(this) }
+        row(R.drawable.ic_widget, R.string.perm_title, R.string.perm_row_sub) { ShortcutPermission.check(this, force = true) {} }
         row(R.drawable.ic_restore, R.string.restore_title, R.string.restore_row_sub) { Help.restore(this) }
         row(R.drawable.ic_palette, R.string.check_new, R.string.check_new_sub) {
             Toast.makeText(this, R.string.checking, Toast.LENGTH_SHORT).show()
