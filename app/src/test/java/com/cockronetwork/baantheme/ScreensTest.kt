@@ -38,6 +38,18 @@ class ScreensTest {
     fun main() {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         snap(a, "main")
+        val nav = a.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.nav)
+        listOf(R.id.tab_widgets to "tab_widgets", R.id.tab_icons to "tab_icons", R.id.tab_settings to "tab_settings").forEach { (id, n) ->
+            nav.selectedItemId = id
+            snap(a, n)
+        }
+    }
+
+    @Test
+    fun setupAndInstall() {
+        val i = Intent().putExtra(ThemeActivity.EXTRA_THEME, "duck")
+        snap(Robolectric.buildActivity(ThemeSetupActivity::class.java, i).setup().get(), "setup_duck")
+        snap(Robolectric.buildActivity(IconInstallActivity::class.java, i).setup().get(), "icons_install_duck")
     }
 
     @Test

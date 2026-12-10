@@ -51,10 +51,15 @@ class ThemeActivity : AppCompatActivity() {
         showWidgetPreview(R.id.pv_view, WidgetKind.VIEW)
         showIconPreview()
 
-        findViewById<android.view.View>(R.id.btn_wall).setOnClickListener { askWallpaper() }
+        findViewById<android.view.View>(R.id.btn_apply).setOnClickListener {
+            startActivity(Intent(this, ThemeSetupActivity::class.java).putExtra(EXTRA_THEME, theme.id))
+        }
+        findViewById<android.view.View>(R.id.btn_wall).setOnClickListener {
+            Wallpapers.askWhere(this) { Wallpapers.apply(this, theme, it) }
+        }
         findViewById<android.view.View>(R.id.btn_widget).setOnClickListener { askWidget() }
         findViewById<android.view.View>(R.id.btn_icons).setOnClickListener {
-            startActivity(Intent(this, AppPickerActivity::class.java).putExtra(EXTRA_THEME, theme.id))
+            startActivity(Intent(this, IconInstallActivity::class.java).putExtra(EXTRA_THEME, theme.id))
         }
     }
 
@@ -91,43 +96,12 @@ class ThemeActivity : AppCompatActivity() {
         }
     }
 
-    private fun askWallpaper() {
-        val opts = arrayOf(getString(R.string.wall_home), getString(R.string.wall_lock), getString(R.string.wall_both))
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.wall_where)
-            .setItems(opts) { _, which ->
-                val flags = when (which) {
-                    0 -> WallpaperManager.FLAG_SYSTEM
-                    1 -> WallpaperManager.FLAG_LOCK
-                    else -> WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
-                }
-                setWallpaper(flags)
-            }
-            .show()
-    }
-
-    private fun setWallpaper(flags: Int) {
-        Toast.makeText(this, R.string.wall_setting, Toast.LENGTH_SHORT).show()
-        val app = applicationContext
-        io.execute {
-            val ok = try {
-                val bmp = BitmapFactory.decodeResource(app.resources, theme.wall)
-                WallpaperManager.getInstance(app).setBitmap(bmp, null, true, flags)
-                true
-            } catch (e: Exception) {
-                false
-            }
-            main.post {
-                Toast.makeText(app, if (ok) R.string.wall_done else R.string.wall_fail, Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
     private fun askWidget() {
         val kinds = WidgetKind.values()
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.widget_which)
-            .setItems(kinds.map { getString(it.label) }.toTypedArray()) { _, which ->
+            .setItems(kinds.map { "${getString(it.label)} · ${getString(it.size)}" }.toTypedArray()) { _, which ->
+              ShortcutPermission.check(this) {
                 val ok = WidgetPinnedReceiver.requestPin(this, kinds[which], theme.id)
                 if (ok) {
                     Toast.makeText(this, R.string.widget_hint, Toast.LENGTH_LONG).show()
@@ -138,6 +112,7 @@ class ThemeActivity : AppCompatActivity() {
                         .setPositiveButton(R.string.ok, null)
                         .show()
                 }
+              }
             }
             .show()
     }

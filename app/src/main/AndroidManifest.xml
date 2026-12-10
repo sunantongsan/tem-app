@@ -30,7 +30,15 @@
         </activity>
 
         <activity android:name=".ThemeActivity" android:exported="false" />
-        <activity android:name=".AppPickerActivity" android:exported="false" />
+        <activity android:name=".ThemeSetupActivity" android:exported="false" />
+        <activity android:name=".IconInstallActivity" android:exported="false" />
+        <activity
+            android:name=".ShortcutProxyActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <activity
             android:name=".WidgetConfigActivity"
@@ -76,6 +84,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_view_info" />
+        </receiver>
+        <receiver
+            android:name=".LargeWidget"
+            android:exported="true"
+            android:label="@string/widget_large">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_large_info" />
         </receiver>
     </application>
 </manifest>

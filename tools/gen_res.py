@@ -202,13 +202,81 @@ for tid, (font, text, accent, b0, b1, stroke, sw, rad) in THEMES.items():
     </LinearLayout>
 </FrameLayout>''')
 
+    # ---- large 4x4 (big scenery + clock)
+    w(f'layout/w_large_{tid}.xml', f'''
+<FrameLayout {NS}
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/wbg_{tid}"
+    android:clipToOutline="true">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/thumb_{tid}" />
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:src="@drawable/scrim_top" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="16dp">
+
+        <TextClock
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/{font}"
+            android:format12Hour="EEEE d MMMM"
+            android:format24Hour="EEEE d MMMM"
+            android:shadowColor="#99000000"
+            android:shadowRadius="6"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
+
+        <TextClock
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/{font}"
+            android:format12Hour="h:mm"
+            android:format24Hour="HH:mm"
+            android:includeFontPadding="false"
+            android:shadowColor="#99000000"
+            android:shadowRadius="8"
+            android:textColor="#FFFFFF"
+            android:textSize="64sp" />
+    </LinearLayout>
+
+    <ImageView
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="12dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/motif_{tid}" />
+</FrameLayout>''')
+
+
+w('drawable/scrim_top.xml', f'''
+<shape {NS} android:shape="rectangle">
+    <gradient android:angle="270" android:startColor="#99000000" android:centerColor="#11000000" android:endColor="#00000000" />
+</shape>''')
+
 w('drawable/scrim_left.xml', f'''
 <shape {NS} android:shape="rectangle">
     <gradient android:angle="0" android:startColor="#88000000" android:centerColor="#33000000" android:endColor="#00000000" />
 </shape>''')
 
 # widget provider info
-for name, (wdp, hdp, cells_w, cells_h, preview) in {'clock': (110, 110, 2, 2, 'motif_duck'), 'calendar': (110, 110, 2, 2, 'motif_flowers'), 'view': (250, 110, 4, 2, 'banner_mountain')}.items():
+for name, (wdp, hdp, cells_w, cells_h, preview) in {'clock': (110, 110, 2, 2, 'motif_duck'), 'calendar': (110, 110, 2, 2, 'motif_flowers'), 'view': (250, 110, 4, 2, 'banner_mountain'), 'large': (250, 250, 4, 4, 'thumb_sea')}.items():
     w(f'xml/widget_{name}_info.xml', f'''
 <appwidget-provider {NS}
     android:configure="com.cockronetwork.baantheme.WidgetConfigActivity"

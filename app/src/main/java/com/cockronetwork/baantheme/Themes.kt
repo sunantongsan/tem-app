@@ -84,5 +84,15 @@ object Prefs {
 
     fun clearPendingPin(c: Context) = sp(c).edit().putLong("pending_at", 0).apply()
 
-    fun lastTheme(c: Context): String? = sp(c).getString("pending_theme", null)
+    fun lastTheme(c: Context): String? = sp(c).getString("current_theme", null) ?: sp(c).getString("pending_theme", null)
+
+    /** theme the user applied with "ใช้ธีมนี้" */
+    fun currentTheme(c: Context): String? = sp(c).getString("current_theme", null)
+    fun setCurrentTheme(c: Context, id: String?) = sp(c).edit().putString("current_theme", id).apply()
+
+    fun shortcutPermissionSeen(c: Context) = sp(c).getBoolean("perm_seen", false)
+    fun setShortcutPermissionSeen(c: Context) = sp(c).edit().putBoolean("perm_seen", true).apply()
+
+    fun backupAsked(c: Context) = sp(c).getBoolean("backup_asked", false)
+    fun setBackupAsked(c: Context) = sp(c).edit().putBoolean("backup_asked", true).apply()
 }

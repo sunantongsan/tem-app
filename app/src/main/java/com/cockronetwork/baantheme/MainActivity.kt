@@ -2,35 +2,198 @@ package com.cockronetwork.baantheme
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var page: FrameLayout
+    private lateinit var header: TextView
+    private var tab = R.id.tab_themes
+    private val dp get() = resources.displayMetrics.density
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        val list = findViewById<RecyclerView>(R.id.list)
-        list.layoutManager = GridLayoutManager(this, 2)
-        list.adapter = ThemeAdapter { theme ->
-            startActivity(Intent(this, ThemeActivity::class.java).putExtra(ThemeActivity.EXTRA_THEME, theme.id))
+        page = findViewById(R.id.page)
+        header = findViewById(R.id.header)
+        val nav = findViewById<BottomNavigationView>(R.id.nav)
+        nav.setOnItemSelectedListener { show(it.itemId); true }
+        tab = savedInstanceState?.getInt("tab") ?: R.id.tab_themes
+        nav.selectedItemId = tab
+        show(tab)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("tab", tab)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (tab == R.id.tab_themes) show(tab) // refresh "ใช้อยู่" badge
+    }
+
+    fun show(id: Int) {
+        tab = id
+        page.removeAllViews()
+        when (id) {
+            R.id.tab_widgets -> { header.setText(R.string.tab_widgets); page.addView(widgetsPage()) }
+            R.id.tab_icons -> { header.setText(R.string.tab_icons); page.addView(iconsPage()) }
+            R.id.tab_settings -> { header.setText(R.string.tab_settings); page.addView(settingsPage()) }
+            else -> { header.setText(R.string.app_name); page.addView(themesPage()) }
         }
+    }
+
+    private fun openTheme(t: AppTheme) =
+        startActivity(Intent(this, ThemeActivity::class.java).putExtra(ThemeActivity.EXTRA_THEME, t.id))
+
+    // ---------------------------------------------------------------- ธีม
+    private fun themesPage(): View {
+        val rv = RecyclerView(this).apply {
+            layoutManager = GridLayoutManager(this@MainActivity, 2)
+            clipToPadding = false
+            setPadding((10 * dp).toInt(), 0, (10 * dp).toInt(), (10 * dp).toInt())
+            adapter = ThemeAdapter(Prefs.currentTheme(this@MainActivity)) { openTheme(it) }
+        }
+        return rv
+    }
+
+    // ---------------------------------------------------------------- วิดเจ็ต
+    private fun sectionTitle(parent: LinearLayout, text: String) {
+        parent.addView(TextView(this).apply {
+            this.text = text
+            textSize = 18f
+            typeface = ResourcesCompat.getFont(this@MainActivity, R.font.kanit_medium)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            setPadding((20 * dp).toInt(), (14 * dp).toInt(), (20 * dp).toInt(), (6 * dp).toInt())
+        })
+    }
+
+    private fun widgetsPage(): View {
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, (16 * dp).toInt()) }
+        WidgetKind.values().forEach { kind ->
+            sectionTitle(col, "${getString(kind.label)} · ${getString(kind.size)}")
+            val row = LinearLayout(this).apply { setPadding((14 * dp).toInt(), 0, (14 * dp).toInt(), 0) }
+            val (w, h) = when (kind) {
+                WidgetKind.CLOCK, WidgetKind.CALENDAR -> 150 to 150
+                WidgetKind.VIEW -> 300 to 140
+                WidgetKind.LARGE -> 280 to 280
+            }
+            Themes.all.forEach { t ->
+                val box = FrameLayout(this)
+                val v = WidgetRenderer.build(this, kind, t.id).apply(this, box)
+                box.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                // a clickable cover so taps don't go to the widget's own views
+                val cover = View(this).apply {
+                    isClickable = true
+                    background = ContextCompat.getDrawable(this@MainActivity, android.R.drawable.list_selector_background)
+                    setOnClickListener { addWidget(kind, t) }
+                }
+                box.addView(cover, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                val item = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
+                item.addView(box, LinearLayout.LayoutParams((w * dp).toInt(), (h * dp).toInt()))
+                item.addView(TextView(this).apply {
+                    text = t.name; textSize = 12f; gravity = Gravity.CENTER
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink_soft))
+                    setPadding(0, (4 * dp).toInt(), 0, 0)
+                })
+                row.addView(item, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    marginStart = (6 * dp).toInt(); marginEnd = (6 * dp).toInt()
+                })
+            }
+            col.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) })
+        }
+        return ScrollView(this).apply { addView(col) }
+    }
+
+    private fun addWidget(kind: WidgetKind, t: AppTheme) {
+        ShortcutPermission.check(this) {
+            if (WidgetPinnedReceiver.requestPin(this, kind, t.id)) {
+                Toast.makeText(this, R.string.widget_hint, Toast.LENGTH_LONG).show()
+            } else {
+                Prefs.setPendingPin(this, t.id)
+                MaterialAlertDialogBuilder(this).setMessage(R.string.widget_manual).setPositiveButton(R.string.ok, null).show()
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- ไอคอน
+    private fun iconsPage(): View {
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((16 * dp).toInt(), (4 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt())
+        }
+        val sample = AppList.sample(this, 5)
+        Themes.all.forEach { t ->
+            val card = LayoutInflater.from(this).inflate(R.layout.item_iconset, col, false)
+            card.findViewById<TextView>(R.id.name).apply {
+                text = t.name; typeface = ResourcesCompat.getFont(this@MainActivity, t.font)
+            }
+            card.findViewById<ImageView>(R.id.bg).setImageResource(t.banner)
+            val row = card.findViewById<LinearLayout>(R.id.icons)
+            sample.forEach { app ->
+                row.addView(ImageView(this).apply { setImageBitmap(IconMaker.make(t, app.icon)) },
+                    LinearLayout.LayoutParams(0, (52 * dp).toInt(), 1f))
+            }
+            val go = {
+                startActivity(Intent(this, IconInstallActivity::class.java).putExtra(ThemeActivity.EXTRA_THEME, t.id))
+            }
+            card.findViewById<MaterialButton>(R.id.btn).setOnClickListener { go() }
+            card.setOnClickListener { go() }
+            col.addView(card)
+        }
+        return ScrollView(this).apply { addView(col) }
+    }
+
+    // ---------------------------------------------------------------- ตั้งค่า
+    private fun settingsPage(): View {
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((16 * dp).toInt(), (4 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt())
+        }
+        fun row(icon: Int, title: Int, sub: Int, onClick: () -> Unit) {
+            val v = LayoutInflater.from(this).inflate(R.layout.item_setting, col, false)
+            v.findViewById<ImageView>(R.id.icon).setImageResource(icon)
+            v.findViewById<TextView>(R.id.title).setText(title)
+            v.findViewById<TextView>(R.id.sub).setText(sub)
+            v.setOnClickListener { onClick() }
+            col.addView(v)
+        }
+        row(R.drawable.ic_apps, R.string.perm_title, R.string.perm_row_sub) { ShortcutPermission.check(this, force = true) {} }
+        row(R.drawable.ic_widget, R.string.two_icons_title, R.string.two_icons_row_sub) { Help.twoIcons(this) }
+        row(R.drawable.ic_restore, R.string.restore_title, R.string.restore_row_sub) { Help.restore(this) }
+        row(R.drawable.ic_wall, R.string.about, R.string.about_sub) {}
+        return ScrollView(this).apply { addView(col) }
     }
 }
 
-class ThemeAdapter(private val onPick: (AppTheme) -> Unit) : RecyclerView.Adapter<ThemeAdapter.VH>() {
+class ThemeAdapter(private val current: String? = null, private val onPick: (AppTheme) -> Unit) :
+    RecyclerView.Adapter<ThemeAdapter.VH>() {
     class VH(v: View) : RecyclerView.ViewHolder(v) {
         val frame: View = v.findViewById(R.id.frame)
         val thumb: ImageView = v.findViewById(R.id.thumb)
         val motif: ImageView = v.findViewById(R.id.motif)
         val name: TextView = v.findViewById(R.id.name)
         val desc: TextView = v.findViewById(R.id.desc)
+        val using: TextView = v.findViewById(R.id.using)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -50,6 +213,7 @@ class ThemeAdapter(private val onPick: (AppTheme) -> Unit) : RecyclerView.Adapte
         h.name.text = t.name
         h.name.typeface = ResourcesCompat.getFont(h.itemView.context, t.font)
         h.desc.text = t.desc
+        h.using.visibility = if (t.id == current) View.VISIBLE else View.GONE
         h.itemView.setOnClickListener { onPick(t) }
     }
 }

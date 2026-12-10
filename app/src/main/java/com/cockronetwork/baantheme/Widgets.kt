@@ -9,7 +9,12 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 
-enum class WidgetKind(val label: Int) { CLOCK(R.string.widget_clock), CALENDAR(R.string.widget_calendar), VIEW(R.string.widget_view) }
+enum class WidgetKind(val label: Int, val size: Int) {
+    CLOCK(R.string.widget_clock, R.string.size_small),
+    CALENDAR(R.string.widget_calendar, R.string.size_small),
+    VIEW(R.string.widget_view, R.string.size_medium),
+    LARGE(R.string.widget_large, R.string.size_large),
+}
 
 object WidgetRenderer {
 
@@ -38,12 +43,39 @@ object WidgetRenderer {
             "sea" -> R.layout.w_view_sea
             else -> R.layout.w_view_duck
         }
+        WidgetKind.LARGE -> when (themeId) {
+            "vintage" -> R.layout.w_large_vintage
+            "future" -> R.layout.w_large_future
+            "flowers" -> R.layout.w_large_flowers
+            "mountain" -> R.layout.w_large_mountain
+            "sea" -> R.layout.w_large_sea
+            else -> R.layout.w_large_duck
+        }
     }
 
     fun providerClass(kind: WidgetKind): Class<*> = when (kind) {
         WidgetKind.CLOCK -> ClockWidget::class.java
         WidgetKind.CALENDAR -> CalendarWidget::class.java
         WidgetKind.VIEW -> ViewWidget::class.java
+        WidgetKind.LARGE -> LargeWidget::class.java
+    }
+
+    /** every widget of ours that is on the home screen */
+    fun allIds(c: Context): List<Pair<Int, WidgetKind>> {
+        val mgr = AppWidgetManager.getInstance(c)
+        return WidgetKind.values().flatMap { k ->
+            mgr.getAppWidgetIds(ComponentName(c, providerClass(k))).map { it to k }
+        }
+    }
+
+    /** switch every placed widget to [themeId]; returns how many changed */
+    fun retheme(c: Context, themeId: String): Int {
+        val ids = allIds(c)
+        ids.forEach { (id, kind) ->
+            Prefs.setWidgetTheme(c, id, themeId)
+            update(c, id, kind)
+        }
+        return ids.size
     }
 
     fun kindOf(c: Context, widgetId: Int): WidgetKind? {
@@ -85,6 +117,7 @@ abstract class ThemedWidget(private val kind: WidgetKind) : AppWidgetProvider() 
 class ClockWidget : ThemedWidget(WidgetKind.CLOCK)
 class CalendarWidget : ThemedWidget(WidgetKind.CALENDAR)
 class ViewWidget : ThemedWidget(WidgetKind.VIEW)
+class LargeWidget : ThemedWidget(WidgetKind.LARGE)
 
 /** Called back by the launcher after the user accepts "add widget" from inside the app. */
 class WidgetPinnedReceiver : BroadcastReceiver() {
