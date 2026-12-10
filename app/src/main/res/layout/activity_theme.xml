@@ -123,6 +123,12 @@
                 android:gravity="center"
                 android:textColor="@color/ink_soft"
                 android:textSize="15sp" />
+
+            <FrameLayout
+                android:id="@+id/ad_banner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" />
         </LinearLayout>
     </ScrollView>
 

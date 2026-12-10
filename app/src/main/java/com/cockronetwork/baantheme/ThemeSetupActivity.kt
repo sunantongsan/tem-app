@@ -45,10 +45,17 @@ class ThemeSetupActivity : AppCompatActivity() {
 
         bindStep(R.id.step1, 1, R.string.step_wall, R.string.step_wall_desc, R.string.set_wallpaper) { startWallpaper() }
         bindStep(R.id.step2, 2, R.string.step_icons, R.string.step_icons_desc, R.string.install_icons) {
-            icons.launch(Intent(this, IconInstallActivity::class.java).putExtra(ThemeActivity.EXTRA_THEME, theme.id))
+            icons.launch(
+                Intent(this, IconInstallActivity::class.java)
+                    .putExtra(ThemeActivity.EXTRA_THEME, theme.id)
+                    .putExtra(IconInstallActivity.EXTRA_FROM_SETUP, true) // ad comes once at the end of setup instead
+            )
         }
         bindStep(R.id.step3, 3, R.string.step_widgets, R.string.step_widgets_desc, R.string.add_widget) { askWidget() }
-        findViewById<View>(R.id.btn_finish).setOnClickListener { finish() }
+        findViewById<View>(R.id.btn_finish).setOnClickListener {
+            // full-screen ad once the theme is set up (inside the app only)
+            if (done.any { it }) Ads.interstitial(this) { finish() } else finish()
+        }
 
         // re-dress everything already on the home screen in this theme
         Prefs.setCurrentTheme(this, theme.id)

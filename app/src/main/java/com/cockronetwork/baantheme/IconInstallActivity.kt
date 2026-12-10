@@ -58,6 +58,7 @@ object AppList {
 class IconInstallActivity : AppCompatActivity() {
     companion object {
         const val RESULT_INSTALLED = "installed"
+        const val EXTRA_FROM_SETUP = "from_setup"
     }
 
     private lateinit var theme: AppTheme
@@ -173,6 +174,13 @@ class IconInstallActivity : AppCompatActivity() {
         Prefs.setCurrentTheme(this, theme.id)
         refresh()
         setResult(RESULT_OK, Intent().putExtra(RESULT_INSTALLED, done))
+        if (done > 0 && !intent.getBooleanExtra(EXTRA_FROM_SETUP, false)) {
+            Ads.interstitial(this) { showDoneDialog() }
+        } else showDoneDialog()
+    }
+
+    private fun showDoneDialog() {
+        if (isFinishing || isDestroyed) return
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.icons_done_title)
             .setMessage(getString(R.string.icons_done_msg, done))

@@ -50,6 +50,7 @@ class ThemeActivity : AppCompatActivity() {
         showWidgetPreview(R.id.pv_calendar, WidgetKind.CALENDAR)
         showWidgetPreview(R.id.pv_view, WidgetKind.VIEW)
         showIconPreview()
+        Ads.banner(this, findViewById(R.id.ad_banner))
 
         findViewById<android.view.View>(R.id.btn_apply).setOnClickListener {
             startActivity(Intent(this, ThemeSetupActivity::class.java).putExtra(EXTRA_THEME, theme.id))

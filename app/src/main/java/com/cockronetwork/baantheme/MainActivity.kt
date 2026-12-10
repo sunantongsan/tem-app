@@ -39,6 +39,10 @@ class MainActivity : AppCompatActivity() {
         tab = savedInstanceState?.getInt("tab") ?: R.id.tab_themes
         nav.selectedItemId = tab
         show(tab)
+
+        Ads.init(this)
+        Ads.banner(this, findViewById(R.id.ad_banner))
+        if (savedInstanceState == null) Ads.appOpen(this)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
