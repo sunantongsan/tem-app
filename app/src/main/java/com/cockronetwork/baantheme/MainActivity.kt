@@ -54,9 +54,6 @@ class MainActivity : AppCompatActivity() {
                 Prefs.setIconFormat(app, 2)
             }.start()
         }
-
-        // new themes / pictures from the content patch (no app update needed)
-        ContentPatch.sync(this) { if (!isDestroyed) show(tab) }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -68,6 +65,9 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         if (tab == R.id.tab_themes) show(tab) // refresh "ใช้อยู่" badge
         try { Battery.updateAll(this) } catch (_: Exception) {}
+        // new themes / pictures from the content patch (no app update needed):
+        // checked every time the app comes to the front (at most once per 10 minutes)
+        ContentPatch.sync(this) { if (!isDestroyed) show(tab) }
     }
 
     private fun showLastCrash() {

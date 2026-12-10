@@ -17,6 +17,8 @@ class BaanApp : Application() {
         super.onCreate()
         CrashLog.install(this)
         ContentPatch.loadSaved(this)
+        // check for new themes once a day even if the app is never opened
+        PatchJob.schedule(this)
     }
 }
 
@@ -99,33 +101,48 @@ object ContentPatch {
         lastSync = now
         val app = c.applicationContext
         io.execute {
-            try {
-                val (base, text) = fetchManifest() ?: return@execute
-                val json = JSONObject(text)
-                val themes = json.optJSONArray("themes") ?: return@execute
-                // download pictures that this phone doesn't have yet
-                for (i in 0 until themes.length()) {
-                    val t = themes.getJSONObject(i)
-                    if (!fitsThisApp(app, t)) continue
-                    val imgs = t.optJSONObject("images") ?: continue
-                    for (key in imgs.keys()) {
-                        val path = imgs.getString(key)
-                        val local = localFile(app, path)
-                        if (local.length() > 0) continue
-                        download(base + path, local)
-                    }
-                }
-                val before = Themes.patch
-                val after = parse(app, json, requireFiles = true)
-                File(dir(app), MANIFEST).writeText(text)
-                Themes.patch = after
-                if (before != after) {
-                    // redraw placed widgets whose theme just changed or arrived
-                    WidgetRenderer.allIds(app).forEach { (id, kind) -> WidgetRenderer.update(app, id, kind) }
-                    main.post(onChanged)
-                }
-            } catch (_: Exception) {}
+            if (syncNow(app)) main.post(onChanged)
         }
+    }
+
+    /**
+     * Fetch the manifest and any new pictures right now, on the calling (background) thread.
+     * Used by [sync] and by the daily background check ([PatchJob]).
+     * Returns true when the theme list changed.
+     */
+    @Synchronized
+    fun syncNow(c: Context): Boolean {
+        val app = c.applicationContext
+        try {
+            val (base, text) = fetchManifest() ?: return false
+            val json = JSONObject(text)
+            val themes = json.optJSONArray("themes") ?: return false
+            // download pictures that this phone doesn't have yet
+            // (one broken picture must not stop the others)
+            for (i in 0 until themes.length()) {
+                val t = themes.getJSONObject(i)
+                if (!fitsThisApp(app, t)) continue
+                val imgs = t.optJSONObject("images") ?: continue
+                for (key in imgs.keys()) {
+                    val path = imgs.getString(key)
+                    val local = localFile(app, path)
+                    if (local.length() > 0) continue
+                    try { download(base + path, local) } catch (_: Exception) {}
+                }
+            }
+            val before = Themes.patch
+            val after = parse(app, json, requireFiles = true)
+            File(dir(app), MANIFEST).writeText(text)
+            Themes.patch = after
+            if (before != after) {
+                // redraw placed widgets whose theme just changed or arrived
+                WidgetRenderer.allIds(app).forEach { (id, kind) ->
+                    try { WidgetRenderer.update(app, id, kind) } catch (_: Exception) {}
+                }
+                return true
+            }
+        } catch (_: Exception) {}
+        return false
     }
 
     private fun fetchManifest(): Pair<String, String>? {
