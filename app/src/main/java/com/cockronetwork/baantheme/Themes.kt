@@ -61,6 +61,8 @@ data class AppTheme(
     val panel: Int,
     val accent: Int,
     val iconInk: Int,
+    /** main colour Android should use for the keyboard / system colours (null = take it from the picture) */
+    val seedColor: Int? = null,
     /** text on the plain widget panel (left half of the wide widget) */
     val panelInk: Int = Color.WHITE,
     /** rounded widget background of a built-in theme; patch themes use [panel] instead */
@@ -90,11 +92,12 @@ object Themes {
         wall: Int, thumb: Int, banner: Int, motif: Int, plate: Int, almanac: Int, vignette: Int, scene: Int,
         ink: String, calendarInk: String, panel: String, accent: String, iconInk: String, bg: Int,
         panelInk: String = "#FFFFFF",
+        seed: String? = null,
     ) = AppTheme(
         id, name, desc, font,
         Img.Res(wall), Img.Res(thumb), Img.Res(banner), Img.Res(motif), Img.Res(plate),
         Img.Res(almanac), Img.Res(vignette), Img.Res(scene),
-        c(ink), c(calendarInk), c(panel), c(accent), c(iconInk), c(panelInk), bg,
+        c(ink), c(calendarInk), c(panel), c(accent), c(iconInk), seed?.let { c(it) }, c(panelInk), bg,
     )
 
     val builtIns = listOf(
@@ -109,7 +112,7 @@ object Themes {
         builtIn("duck", "เป็ดเป็ด", "ฝูงเป็ดจาก Duck War สงคราม เป็ด เป็ด", "itim",
             R.drawable.wall_duck, R.drawable.thumb_duck, R.drawable.banner_duck, R.drawable.motif_duck,
             R.drawable.plate_duck, R.drawable.almanac_duck, R.drawable.vignette_duck, R.drawable.scene_duck,
-            "#372610", "#442A1E", "#FFC928", "#A0430A", "#553019", R.drawable.wbg_duck, panelInk = "#3B2A12"),
+            "#372610", "#442A1E", "#FFC928", "#A0430A", "#553019", R.drawable.wbg_duck, panelInk = "#3B2A12", seed = "#FCC920"),
         builtIn("flowers", "ดอกไม้", "ดอกไม้หวาน ๆ โทนชมพูพาสเทล", "mali",
             R.drawable.wall_flowers, R.drawable.thumb_flowers, R.drawable.banner_flowers, R.drawable.motif_flowers,
             R.drawable.plate_flowers, R.drawable.almanac_flowers, R.drawable.vignette_flowers, R.drawable.scene_flowers,
@@ -164,6 +167,13 @@ object Prefs {
     /** theme the user applied with "ใช้ธีมนี้" */
     fun currentTheme(c: Context): String? = sp(c).getString("current_theme", null)
     fun setCurrentTheme(c: Context, id: String?) = sp(c).edit().putString("current_theme", id).apply()
+
+    const val LIVE_THEME = "live_theme"
+    /** theme shown by the live wallpaper */
+    fun liveTheme(c: Context): String? = sp(c).getString(LIVE_THEME, null)
+    fun setLiveTheme(c: Context, id: String) = sp(c).edit().putString(LIVE_THEME, id).apply()
+    fun listen(c: Context, l: android.content.SharedPreferences.OnSharedPreferenceChangeListener) = sp(c).registerOnSharedPreferenceChangeListener(l)
+    fun unlisten(c: Context, l: android.content.SharedPreferences.OnSharedPreferenceChangeListener) = sp(c).unregisterOnSharedPreferenceChangeListener(l)
 
     fun iconFormat(c: Context) = sp(c).getInt("icon_format", 1)
     fun setIconFormat(c: Context, v: Int) = sp(c).edit().putInt("icon_format", v).apply()

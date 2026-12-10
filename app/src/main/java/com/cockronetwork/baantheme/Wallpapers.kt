@@ -47,7 +47,39 @@ object Wallpapers {
             .show()
     }
 
-    fun apply(c: Context, theme: AppTheme, flags: Int, done: (Boolean) -> Unit = {}) {
+    /** is our live wallpaper the current home-screen wallpaper? */
+    fun liveActive(c: Context): Boolean = try {
+        WallpaperManager.getInstance(c).wallpaperInfo?.packageName == c.packageName
+    } catch (e: Exception) { false }
+
+    /**
+     * Home screen goes through the live wallpaper, so the theme can choose the phone's colours
+     * (keyboard etc.). The first time Android shows its own "set wallpaper" screen; after that
+     * switching themes is instant. Lock screen gets the plain picture.
+     */
+    fun apply(a: Activity, theme: AppTheme, flags: Int, done: (Boolean) -> Unit = {}) {
+        val home = flags and WallpaperManager.FLAG_SYSTEM != 0
+        val lock = flags and WallpaperManager.FLAG_LOCK != 0
+        if (!home) { applyPicture(a, theme, flags, done); return }
+        Prefs.setLiveTheme(a, theme.id)
+        if (liveActive(a)) {
+            if (lock) applyPicture(a, theme, WallpaperManager.FLAG_LOCK, done)
+            else { Toast.makeText(a, R.string.wall_done, Toast.LENGTH_SHORT).show(); done(true) }
+            return
+        }
+        try {
+            val pick = android.content.Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, android.content.ComponentName(a, ThemeWallpaperService::class.java))
+            a.startActivity(pick)
+            Toast.makeText(a, R.string.live_hint, Toast.LENGTH_LONG).show()
+            if (lock) applyPicture(a, theme, WallpaperManager.FLAG_LOCK) {}
+            done(true)
+        } catch (e: Exception) {
+            applyPicture(a, theme, flags, done) // phone without live wallpapers: plain picture
+        }
+    }
+
+    fun applyPicture(c: Context, theme: AppTheme, flags: Int, done: (Boolean) -> Unit = {}) {
         val app = c.applicationContext
         Toast.makeText(app, R.string.wall_setting, Toast.LENGTH_SHORT).show()
         io.execute {

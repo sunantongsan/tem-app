@@ -62,6 +62,11 @@ class ThemeSetupActivity : AppCompatActivity() {
 
         // re-dress widgets already on the home screen in this theme
         Prefs.setCurrentTheme(this, theme.id)
+        // our live wallpaper is on → the wallpaper (and keyboard colour) switches right now
+        if (Wallpapers.liveActive(this)) {
+            Prefs.setLiveTheme(this, theme.id)
+            markDone(0)
+        }
         val app = applicationContext
         io.execute {
             val w = WidgetRenderer.retheme(app, theme.id)
