@@ -9,7 +9,6 @@ import android.os.Looper
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -46,11 +45,21 @@ class ThemeActivity : AppCompatActivity() {
             main.post { if (!isDestroyed) findViewById<ImageView>(R.id.wall).setImageBitmap(bmp) }
         }
 
-        showWidgetPreview(R.id.pv_clock, WidgetKind.CLOCK)
+        val phone = findViewById<FrameLayout>(R.id.phone)
+        phone.addView(HomeSet.views(this, theme.id).apply(this, phone),
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         showWidgetPreview(R.id.pv_calendar, WidgetKind.CALENDAR)
         showWidgetPreview(R.id.pv_view, WidgetKind.VIEW)
-        showIconPreview()
 
+
+        findViewById<android.view.View>(R.id.btn_set).setOnClickListener {
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.apply_set)
+                .setMessage(R.string.set_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.apply_set) { _, _ -> setWallpaper(WallpaperManager.FLAG_SYSTEM, wholeSet = true) }
+                .show()
+        }
         findViewById<android.view.View>(R.id.btn_wall).setOnClickListener { askWallpaper() }
         findViewById<android.view.View>(R.id.btn_widget).setOnClickListener { askWidget() }
         findViewById<android.view.View>(R.id.btn_icons).setOnClickListener {
@@ -69,28 +78,6 @@ class ThemeActivity : AppCompatActivity() {
         box.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
-    private fun showIconPreview() {
-        val row = findViewById<LinearLayout>(R.id.pv_icons)
-        val apps = AppList.sample(this, 4)
-        val size = (resources.displayMetrics.density * 48).toInt()
-        apps.forEach { app ->
-            val col = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = android.view.Gravity.CENTER_HORIZONTAL
-            }
-            val iv = ImageView(this).apply { setImageBitmap(IconMaker.make(theme, app.icon)) }
-            col.addView(iv, LinearLayout.LayoutParams(size, size))
-            val tv = TextView(this).apply {
-                text = app.label; textSize = 10f; maxLines = 1
-                setTextColor(android.graphics.Color.WHITE)
-                setShadowLayer(4f, 0f, 1f, android.graphics.Color.BLACK)
-                gravity = android.view.Gravity.CENTER
-            }
-            col.addView(tv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            row.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        }
-    }
-
     private fun askWallpaper() {
         val opts = arrayOf(getString(R.string.wall_home), getString(R.string.wall_lock), getString(R.string.wall_both))
         MaterialAlertDialogBuilder(this)
@@ -106,19 +93,30 @@ class ThemeActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun setWallpaper(flags: Int) {
+    private fun setWallpaper(flags: Int, wholeSet: Boolean = false) {
         Toast.makeText(this, R.string.wall_setting, Toast.LENGTH_SHORT).show()
         val app = applicationContext
         io.execute {
             val ok = try {
-                val bmp = BitmapFactory.decodeResource(app.resources, theme.wall)
-                WallpaperManager.getInstance(app).setBitmap(bmp, null, true, flags)
+                app.resources.openRawResource(theme.wall).use { stream ->
+                    WallpaperManager.getInstance(app).setStream(stream, null, true, flags)
+                }
+                if (wholeSet) HomeSet.select(app, theme.id)
                 true
             } catch (e: Exception) {
                 false
             }
             main.post {
-                Toast.makeText(app, if (ok) R.string.wall_done else R.string.wall_fail, Toast.LENGTH_SHORT).show()
+                if (!ok || !wholeSet) {
+                    Toast.makeText(app, if (ok) R.string.wall_done else R.string.wall_fail, Toast.LENGTH_SHORT).show()
+                } else if (HomeSet.refresh(app)) {
+                    Toast.makeText(app, R.string.set_done, Toast.LENGTH_SHORT).show()
+                } else if (!isFinishing && !isDestroyed) {
+                    val requested = try { HomeSet.requestPin(this) } catch (_: IllegalStateException) { false }
+                    if (requested) Toast.makeText(this, R.string.set_pin, Toast.LENGTH_LONG).show()
+                    else MaterialAlertDialogBuilder(this).setMessage(R.string.set_manual)
+                        .setPositiveButton(R.string.ok, null).show()
+                }
             }
         }
     }

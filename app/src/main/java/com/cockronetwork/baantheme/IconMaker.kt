@@ -27,7 +27,7 @@ object IconMaker {
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(0f, 0f, 0f, s, theme.frameStart, theme.frameEnd, Shader.TileMode.CLAMP)
         }
-        if (theme.shape == IconShape.HEXAGON) {
+        if (theme.shape == IconShape.ORBIT) {
             val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE; strokeWidth = 10f; color = Color.argb(90, 33, 243, 255)
             }
@@ -35,40 +35,31 @@ object IconMaker {
         }
         c.drawPath(path, fill)
 
-        // extra decoration per theme
-        when (theme.shape) {
-            IconShape.SEA_CIRCLE -> {
-                val wave = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    style = Paint.Style.STROKE; strokeWidth = 6f; color = Color.argb(110, 255, 255, 255); strokeCap = Paint.Cap.ROUND
-                }
-                c.save(); c.clipPath(path)
-                val w = Path(); w.moveTo(0f, s * 0.86f)
-                var x = 0f
-                while (x < s) { w.rQuadTo(s / 12, -s / 20, s / 6, 0f); w.rQuadTo(s / 12, s / 20, s / 6, 0f); x += s / 3 }
-                c.drawPath(w, wave); c.restore()
-            }
-            IconShape.DUCK_CIRCLE -> {
-                // little hair tuft on top
-                val tuft = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    style = Paint.Style.STROKE; strokeWidth = 7f; color = Color.parseColor("#3B2A12"); strokeCap = Paint.Cap.ROUND
-                }
-                val t = Path(); t.moveTo(s * 0.48f, s * 0.07f); t.quadTo(s * 0.44f, -s * 0.02f, s * 0.53f, s * 0.02f)
-                c.drawPath(t, tuft)
-            }
-            else -> {}
+        val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 5f
+            color = theme.frameStroke ?: Color.BLACK
         }
-
-        theme.frameStroke?.let {
-            val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 6f; color = it }
-            c.drawPath(path, stroke)
-            if (theme.shape == IconShape.OLD_FRAME) {
-                stroke.strokeWidth = 2f
-                c.drawRoundRect(RectF(s * 0.12f, s * 0.12f, s * 0.88f, s * 0.88f), s * 0.12f, s * 0.12f, stroke)
+        c.drawPath(path, ink)
+        when (theme.shape) {
+            IconShape.TICKET -> {
+                ink.strokeWidth = 2f
+                for (i in 0..6) {
+                    val x = 29f + i * 21f
+                    c.drawLine(x, 38f, x + 9f, 38f, ink)
+                }
             }
+            IconShape.BUOY -> {
+                ink.color = Color.rgb(212, 75, 41)
+                ink.strokeWidth = 14f
+                val rim = RectF(20f, 20f, s - 20f, s - 20f)
+                for (i in 0..3) c.drawArc(rim, i * 90f + 25f, 39f, false, ink)
+            }
+            else -> Unit
         }
 
         // the app's own icon in the middle
-        val inset = (s * 0.2f).toInt()
+        val inset = (s * 0.25f).toInt()
         val d = appIcon.constantState?.newDrawable()?.mutate() ?: appIcon
         d.setBounds(inset, inset, SIZE - inset, SIZE - inset)
         if (theme.sepiaIcons) {
@@ -89,8 +80,13 @@ object IconMaker {
         val p = Path()
         val m = s * 0.04f
         when (shape) {
-            IconShape.OLD_FRAME -> p.addRoundRect(RectF(m, m, s - m, s - m), s * 0.16f, s * 0.16f, Path.Direction.CW)
-            IconShape.HEXAGON -> {
+            IconShape.TICKET -> {
+                p.moveTo(m, 23f); p.lineTo(s - m, 23f); p.lineTo(s - m, 78f)
+                p.quadTo(s - 38f, s / 2, s - m, 114f); p.lineTo(s - m, s - 23f)
+                p.lineTo(m, s - 23f); p.lineTo(m, 114f); p.quadTo(38f, s / 2, m, 78f)
+                p.close()
+            }
+            IconShape.ORBIT -> {
                 val r = s / 2 - m * 1.6f
                 for (i in 0..5) {
                     val a = Math.toRadians(60.0 * i - 90)
@@ -99,7 +95,7 @@ object IconMaker {
                 }
                 p.close()
             }
-            IconShape.DUCK_CIRCLE, IconShape.SEA_CIRCLE -> p.addCircle(s / 2, s / 2, s / 2 - m * 1.6f, Path.Direction.CW)
+            IconShape.BUOY -> p.addCircle(s / 2, s / 2, s / 2 - m * 1.6f, Path.Direction.CW)
             IconShape.FLOWER -> {
                 val petals = 8; val rOut = s / 2 - m; val rIn = rOut * 0.86f
                 val steps = 160
@@ -111,15 +107,15 @@ object IconMaker {
                 }
                 p.close()
             }
-            IconShape.SQUIRCLE -> {
-                val r = s / 2 - m; val n = 4.0; val steps = 120
-                for (i in 0..steps) {
-                    val a = 2 * Math.PI * i / steps
-                    val ca = cos(a); val sa = sin(a)
-                    val x = s / 2 + r * (Math.signum(ca) * Math.pow(Math.abs(ca), 2 / n)).toFloat()
-                    val y = s / 2 + r * (Math.signum(sa) * Math.pow(Math.abs(sa), 2 / n)).toFloat()
-                    if (i == 0) p.moveTo(x, y) else p.lineTo(x, y)
-                }
+            IconShape.TRAIL_SIGN -> {
+                p.moveTo(m, 27f); p.lineTo(144f, 27f); p.lineTo(s - m, s / 2)
+                p.lineTo(144f, s - 27f); p.lineTo(m, s - 27f); p.close()
+            }
+            IconShape.SPEECH -> {
+                p.moveTo(27f, 16f); p.lineTo(s - 24f, 16f); p.quadTo(s - m, 16f, s - m, 36f)
+                p.lineTo(s - m, 136f); p.quadTo(s - m, 153f, 162f, 153f)
+                p.lineTo(76f, 153f); p.lineTo(37f, 181f); p.lineTo(43f, 153f)
+                p.quadTo(m, 154f, m, 132f); p.lineTo(m, 39f); p.quadTo(m, 16f, 27f, 16f)
                 p.close()
             }
         }

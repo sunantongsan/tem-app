@@ -29,6 +29,8 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".HomeActionActivity" android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
         <activity android:name=".ThemeActivity" android:exported="false" />
         <activity android:name=".AppPickerActivity" android:exported="false" />
 
@@ -39,6 +41,13 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+
+        <receiver android:name=".HomeSet" android:exported="false" android:label="@string/home_set">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/home_set_info" />
+        </receiver>
 
         <receiver android:name=".WidgetPinnedReceiver" android:exported="false" />
 

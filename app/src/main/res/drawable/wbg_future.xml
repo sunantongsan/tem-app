@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="270" android:startColor="#2A0B4A" android:endColor="#07021A" />
-    <stroke android:width="2dp" android:color="#21F3FF" />
-    <corners android:radius="6dp" />
-</shape>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="100dp" android:height="100dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="#61DDC3" android:pathData="M1,12 L13,0 H88 L99,10 V89 L89,100 H1 Z" />
+    <path android:fillColor="#0B2025" android:pathData="M3,14 L14,2 H87 L97,12 V88 L88,98 H3 Z" />
+    <path android:fillColor="#3C8C85" android:pathData="M10,13 H34 V15 H10 Z M66,86 H90 V88 H66 Z" />
+</vector>
