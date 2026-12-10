@@ -130,8 +130,10 @@ class MainActivity : AppCompatActivity() {
                 WidgetKind.VIEW -> 300 to 140
                 WidgetKind.LARGE -> 280 to 280
             }
-            Themes.all.forEach { t ->
+            Themes.all.forEachIndexed { ti, t ->
                 val box = FrameLayout(this)
+                // build previews a few at a time so the screen never freezes
+                buildQueue += {
                 try {
                     val v = WidgetRenderer.build(this, kind, t.id).apply(applicationContext, box)
                     box.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -139,6 +141,7 @@ class MainActivity : AppCompatActivity() {
                     // one bad preview must not close the app; keep the details for the developer
                     CrashLog.record(this, "widget preview ${kind.name} ${t.id}", e)
                     box.setBackgroundResource(R.drawable.bg_chip)
+                }
                 }
                 // a clickable cover so taps don't go to the widget's own views
                 val cover = View(this).apply {
@@ -160,13 +163,28 @@ class MainActivity : AppCompatActivity() {
             }
             col.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) })
         }
+        runQueue(col)
         return ScrollView(this).apply { addView(col) }
+    }
+
+    private val buildQueue = ArrayList<() -> Unit>()
+
+    private fun runQueue(owner: View) {
+        val jobs = ArrayList(buildQueue); buildQueue.clear()
+        var i = 0
+        fun step() {
+            if (isDestroyed || owner.parent == null && i > 0) return
+            val end = minOf(i + 3, jobs.size)
+            while (i < end) jobs[i++]()
+            if (i < jobs.size) owner.postDelayed({ step() }, 16)
+        }
+        owner.post { step() }
     }
 
     private fun addWidget(kind: WidgetKind, t: AppTheme) {
         ShortcutPermission.check(this) {
             if (WidgetPinnedReceiver.requestPin(this, kind, t.id)) {
-                Toast.makeText(this, R.string.widget_hint, Toast.LENGTH_LONG).show()
+                Toast.makeText(this, R.string.widget_sent, Toast.LENGTH_LONG).show()
             } else {
                 Prefs.setPendingPin(this, t.id)
                 MaterialAlertDialogBuilder(this).setMessage(R.string.widget_manual).setPositiveButton(R.string.ok, null).show()

@@ -108,7 +108,7 @@ class ThemeActivity : AppCompatActivity() {
               ShortcutPermission.check(this) {
                 val ok = WidgetPinnedReceiver.requestPin(this, kinds[which], theme.id)
                 if (ok) {
-                    Toast.makeText(this, R.string.widget_hint, Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, R.string.widget_sent, Toast.LENGTH_LONG).show()
                 } else {
                     Prefs.setPendingPin(this, theme.id)
                     MaterialAlertDialogBuilder(this)

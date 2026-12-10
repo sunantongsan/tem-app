@@ -51,7 +51,25 @@ object AppList {
         return (fav + all).distinctBy { it.component }
     }
 
-    fun sample(c: Context, n: Int) = popularFirst(load(c)).take(n)
+    @Volatile private var sampleCache: List<LaunchApp>? = null
+
+    /**
+     * A few well-known apps for previews. Fast: only the chosen apps' icons are loaded —
+     * loading every app's icon (hundreds on some phones) froze the screen ("ไม่ตอบสนอง").
+     */
+    fun sample(c: Context, n: Int): List<LaunchApp> {
+        sampleCache?.let { if (it.size >= n) return it.take(n) }
+        val pm = c.packageManager
+        val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val infos = pm.queryIntentActivities(main, 0).filter { it.activityInfo.packageName != c.packageName }
+        val fav = FAVOURITES.mapNotNull { p -> infos.firstOrNull { it.activityInfo.packageName == p } }
+        val picked = (fav + infos).distinctBy { it.activityInfo.packageName }.take(maxOf(n, 6))
+        val out = picked.map {
+            LaunchApp(it.loadLabel(pm).toString(), ComponentName(it.activityInfo.packageName, it.activityInfo.name), it.loadIcon(pm))
+        }
+        sampleCache = out
+        return out.take(n)
+    }
 }
 
 /** Pick apps → "ติดตั้ง (n)" places all their themed icons, one after another. */

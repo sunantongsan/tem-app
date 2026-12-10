@@ -161,9 +161,15 @@ class WidgetPinnedReceiver : BroadcastReceiver() {
     }
 
     companion object {
+        private val lastAsk = HashMap<WidgetKind, Long>()
+
         fun requestPin(c: Context, kind: WidgetKind, themeId: String): Boolean {
             val mgr = AppWidgetManager.getInstance(c)
             if (!mgr.isRequestPinAppWidgetSupported) return false
+            // Xiaomi adds widgets silently: a second tap would place a second copy on top
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (now - (lastAsk[kind] ?: -60_000L) < 8_000) return true
+            lastAsk[kind] = now
             Prefs.setPendingPin(c, themeId)
             val cb = Intent(c, WidgetPinnedReceiver::class.java).putExtra(ThemeActivity.EXTRA_THEME, themeId)
             val pi = PendingIntent.getBroadcast(
