@@ -83,7 +83,7 @@ class ThemeActivity : AppCompatActivity() {
                 orientation = LinearLayout.VERTICAL
                 gravity = android.view.Gravity.CENTER_HORIZONTAL
             }
-            val iv = ImageView(this).apply { setImageBitmap(IconMaker.make(theme, app.icon)) }
+            val iv = ImageView(this).apply { setImageBitmap(IconMaker.make(this@ThemeActivity, theme, app.icon, app.component.packageName)) }
             col.addView(iv, LinearLayout.LayoutParams(size, size))
             val tv = TextView(this).apply {
                 text = app.label; textSize = 10f; maxLines = 1

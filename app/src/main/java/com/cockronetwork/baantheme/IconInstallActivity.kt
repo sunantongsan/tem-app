@@ -137,7 +137,7 @@ class IconInstallActivity : AppCompatActivity() {
         adapter.notifyItemRangeChanged(0, adapter.itemCount)
     }
 
-    private fun iconFor(app: LaunchApp): Bitmap = cache.getOrPut(app.component) { IconMaker.make(theme, app.icon) }
+    private fun iconFor(app: LaunchApp): Bitmap = cache.getOrPut(app.component) { IconMaker.make(this, theme, app.icon, app.component.packageName) }
 
     private fun startInstall() {
         if (!Shortcuts.supported(this)) {

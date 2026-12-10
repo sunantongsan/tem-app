@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.widget.RemoteViews
 
 enum class WidgetKind(val label: Int, val size: Int) {
@@ -139,7 +140,10 @@ class WidgetPinnedReceiver : BroadcastReceiver() {
                 c, kind.ordinal * 10 + Themes.all.indexOfFirst { it.id == themeId }, cb,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             )
-            return mgr.requestPinAppWidget(ComponentName(c, WidgetRenderer.providerClass(kind)), null, pi)
+            val extras = Bundle().apply {
+                putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, WidgetRenderer.build(c, kind, themeId))
+            }
+            return mgr.requestPinAppWidget(ComponentName(c, WidgetRenderer.providerClass(kind)), extras, pi)
         }
     }
 }

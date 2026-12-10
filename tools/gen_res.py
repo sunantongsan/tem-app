@@ -1,294 +1,108 @@
-"""Generates per-theme widget backgrounds and layouts.
-Run from repo root:  python3 tools/gen_res.py
-(RemoteViews can't change a TextView's font at runtime, so every theme gets its own layouts.)"""
-import os
+"""Generate Android RemoteViews layouts from the six home-screen art sets.
 
-RES = 'app/src/main/res'
+Run from the repo root with python3 tools/gen_res.py.
+"""
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+RES = Path("app/src/main/res")
+NS = "http://schemas.android.com/apk/res/android"
+ET.register_namespace("android", NS)
+
+# Typeface, clock ink, calendar ink, panoramic clock panel, panel accent, radius.
 THEMES = {
-    #  id        font           text       accent     bg start   bg end     stroke     strokeW radius
-    'vintage':  ('charm_bold',   '#4A2C10', '#8A2B1A', '#F6E9CB', '#DCC08A', '#6B4320', 3, 18),
-    'future':   ('chakra_petch', '#E8FDFF', '#21F3FF', '#2A0B4A', '#07021A', '#21F3FF', 2, 6),
-    'duck':     ('itim',         '#3B2A12', '#E06A00', '#FFF08A', '#FFC928', '#3B2A12', 3, 30),
-    'flowers':  ('mali',         '#8E2457', '#E0457B', '#FFF4F8', '#FFCFE0', '#F48FB1', 2, 30),
-    'mountain': ('kanit_light',  '#FFFFFF', '#FFE2B0', '#4A4C8C', '#E2928A', None,      0, 26),
-    'sea':      ('mitr',         '#FFFFFF', '#FFE0A0', '#6A3D8A', '#F2766B', None,      0, 26),
+    "vintage": ("charm_bold", "#FFF1D3", "#4B2B1B", "#42291E", "#F5D399", 14),
+    "future": ("chakra_petch", "#CFFFFF", "#EBFFFF", "#151731", "#70F3F2", 10),
+    "duck": ("itim", "#372610", "#442A1E", "#204F4C", "#FFD977", 23),
+    "flowers": ("mali", "#642744", "#5B2941", "#643447", "#FFDFE3", 22),
+    "mountain": ("kanit_light", "#FFF4CF", "#183C38", "#1C403E", "#D6E8B8", 16),
+    "sea": ("mitr", "#093C44", "#103E44", "#0F4A54", "#CBEDE4", 26),
 }
-
-NS = 'xmlns:android="http://schemas.android.com/apk/res/android"'
-
-
-def w(path, s):
-    with open(os.path.join(RES, path), 'w', encoding='utf-8') as f:
-        f.write('<?xml version="1.0" encoding="utf-8"?>\n' + s.strip() + '\n')
+MATCH = "match_parent"
+WRAP = "wrap_content"
 
 
-for tid, (font, text, accent, b0, b1, stroke, sw, rad) in THEMES.items():
-    st = f'<stroke android:width="{sw}dp" android:color="{stroke}" />' if stroke else ''
-    w(f'drawable/wbg_{tid}.xml', f'''
-<shape {NS} android:shape="rectangle">
-    <gradient android:angle="270" android:startColor="{b0}" android:endColor="{b1}" />
-    {st}
-    <corners android:radius="{rad}dp" />
-</shape>''')
-
-    # ---- clock 2x2
-    w(f'layout/w_clock_{tid}.xml', f'''
-<FrameLayout {NS}
-    android:id="@+id/root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/wbg_{tid}"
-    android:clipToOutline="true"
-    android:padding="8dp">
-
-    <ImageView
-        android:id="@+id/motif"
-        android:layout_width="26dp"
-        android:layout_height="26dp"
-        android:layout_gravity="top|center_horizontal"
-        android:alpha="0.95"
-        android:importantForAccessibility="no"
-        android:src="@drawable/motif_{tid}" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginTop="24dp"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <TextClock
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="46sp"
-            android:autoSizeMinTextSize="18sp"
-            android:autoSizeTextType="uniform"
-            android:fontFamily="@font/{font}"
-            android:format12Hour="h:mm"
-            android:format24Hour="HH:mm"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="{text}" />
-
-        <TextClock
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="2dp"
-            android:fontFamily="@font/{font}"
-            android:format12Hour="EEE d MMM"
-            android:format24Hour="EEE d MMM"
-            android:maxLines="1"
-            android:textColor="{accent}"
-            android:textSize="13sp" />
-    </LinearLayout>
-</FrameLayout>''')
-
-    # ---- calendar 2x2
-    w(f'layout/w_calendar_{tid}.xml', f'''
-<FrameLayout {NS}
-    android:id="@+id/root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/wbg_{tid}"
-    android:clipToOutline="true"
-    android:padding="8dp">
-
-    <ImageView
-        android:id="@+id/motif"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_margin="10dp"
-        android:alpha="0.22"
-        android:importantForAccessibility="no"
-        android:scaleType="fitCenter"
-        android:src="@drawable/motif_{tid}" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <TextClock
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/{font}"
-            android:format12Hour="EEEE"
-            android:format24Hour="EEEE"
-            android:maxLines="1"
-            android:textColor="{accent}"
-            android:textSize="14sp" />
-
-        <TextClock
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="60sp"
-            android:autoSizeMinTextSize="20sp"
-            android:autoSizeTextType="uniform"
-            android:fontFamily="@font/{font}"
-            android:format12Hour="d"
-            android:format24Hour="d"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="{text}" />
-
-        <TextClock
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/{font}"
-            android:format12Hour="MMMM yyyy"
-            android:format24Hour="MMMM yyyy"
-            android:maxLines="1"
-            android:textColor="{text}"
-            android:textSize="12sp" />
-    </LinearLayout>
-</FrameLayout>''')
-
-    # ---- view 4x2 (theme scenery + clock)
-    w(f'layout/w_view_{tid}.xml', f'''
-<FrameLayout {NS}
-    android:id="@+id/root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/wbg_{tid}"
-    android:clipToOutline="true">
-
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="centerCrop"
-        android:src="@drawable/banner_{tid}" />
-
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:src="@drawable/scrim_left" />
-
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:gravity="center_vertical"
-        android:orientation="vertical"
-        android:paddingStart="18dp">
-
-        <TextClock
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/{font}"
-            android:format12Hour="h:mm"
-            android:format24Hour="HH:mm"
-            android:includeFontPadding="false"
-            android:shadowColor="#99000000"
-            android:shadowRadius="6"
-            android:textColor="#FFFFFF"
-            android:textSize="48sp" />
-
-        <TextClock
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/{font}"
-            android:format12Hour="EEEE d MMMM"
-            android:format24Hour="EEEE d MMMM"
-            android:shadowColor="#99000000"
-            android:shadowRadius="6"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp" />
-    </LinearLayout>
-</FrameLayout>''')
-
-    # ---- large 4x4 (big scenery + clock)
-    w(f'layout/w_large_{tid}.xml', f'''
-<FrameLayout {NS}
-    android:id="@+id/root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/wbg_{tid}"
-    android:clipToOutline="true">
-
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="centerCrop"
-        android:src="@drawable/thumb_{tid}" />
-
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:src="@drawable/scrim_top" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:paddingTop="16dp">
-
-        <TextClock
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/{font}"
-            android:format12Hour="EEEE d MMMM"
-            android:format24Hour="EEEE d MMMM"
-            android:shadowColor="#99000000"
-            android:shadowRadius="6"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp" />
-
-        <TextClock
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/{font}"
-            android:format12Hour="h:mm"
-            android:format24Hour="HH:mm"
-            android:includeFontPadding="false"
-            android:shadowColor="#99000000"
-            android:shadowRadius="8"
-            android:textColor="#FFFFFF"
-            android:textSize="64sp" />
-    </LinearLayout>
-
-    <ImageView
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="12dp"
-        android:importantForAccessibility="no"
-        android:src="@drawable/motif_{tid}" />
-</FrameLayout>''')
+def node(tag, parent=None, **attrs):
+    values = {f"{{{NS}}}{k}": str(v) for k, v in attrs.items()}
+    return ET.Element(tag, values) if parent is None else ET.SubElement(parent, tag, values)
 
 
-w('drawable/scrim_top.xml', f'''
-<shape {NS} android:shape="rectangle">
-    <gradient android:angle="270" android:startColor="#99000000" android:centerColor="#11000000" android:endColor="#00000000" />
-</shape>''')
+def write(path, root):
+    ET.indent(root, space="    ")
+    (RES / path).write_text('<?xml version="1.0" encoding="utf-8"?>\n'
+                            + ET.tostring(root, encoding="unicode") + '\n', encoding="utf-8")
 
-w('drawable/scrim_left.xml', f'''
-<shape {NS} android:shape="rectangle">
-    <gradient android:angle="0" android:startColor="#88000000" android:centerColor="#33000000" android:endColor="#00000000" />
-</shape>''')
 
-# widget provider info
-for name, (wdp, hdp, cells_w, cells_h, preview) in {'clock': (110, 110, 2, 2, 'motif_duck'), 'calendar': (110, 110, 2, 2, 'motif_flowers'), 'view': (250, 110, 4, 2, 'banner_mountain'), 'large': (250, 250, 4, 4, 'thumb_sea')}.items():
-    w(f'xml/widget_{name}_info.xml', f'''
-<appwidget-provider {NS}
-    android:configure="com.cockronetwork.baantheme.WidgetConfigActivity"
-    android:initialLayout="@layout/w_{name}_duck"
-    android:previewLayout="@layout/w_{name}_duck"
-    android:previewImage="@drawable/{preview}"
-    android:minWidth="{wdp}dp"
-    android:minHeight="{hdp}dp"
-    android:targetCellWidth="{cells_w}"
-    android:targetCellHeight="{cells_h}"
-    android:resizeMode="horizontal|vertical"
-    android:updatePeriodMillis="0"
-    android:widgetCategory="home_screen|keyguard"
-    android:widgetFeatures="reconfigurable" />''')
-print('ok')
+def image(parent, drawable, scale="centerCrop", **layout):
+    return node("ImageView", parent, layout_width=MATCH, layout_height=MATCH,
+                src="@drawable/" + drawable, scaleType=scale, importantForAccessibility="no", **layout)
+
+
+def column(parent, **layout):
+    return node("LinearLayout", parent, orientation="vertical", **layout)
+
+
+def clock(parent, font, color, fmt, size, maximum=None, gravity="start", **layout):
+    attrs = dict(layout_width=MATCH, layout_height=WRAP, fontFamily="@font/" + font,
+                 textColor=color, format24Hour=fmt, format12Hour="h:mm" if fmt == "HH:mm" else fmt,
+                 gravity=gravity, maxLines="1", textSize=f"{size}sp")
+    if maximum:
+        attrs.update(autoSizeTextType="uniform", autoSizeMinTextSize=f"{size}sp",
+                     autoSizeMaxTextSize=f"{maximum}sp", autoSizeStepGranularity="1sp")
+    node("TextClock", parent, **(attrs | layout))
+
+
+for theme, (font, ink, calendar_ink, panel, accent, radius) in THEMES.items():
+    background = node("shape", shape="rectangle")
+    node("solid", background, color=panel)
+    node("corners", background, radius=f"{radius}dp")
+    write(f"drawable/wbg_{theme}.xml", background)
+
+    for kind in ("clock", "calendar", "view", "large"):
+        root = node("FrameLayout", id="@+id/root", layout_width=MATCH, layout_height=MATCH)
+        if kind == "clock":
+            image(root, f"plate_{theme}", "fitXY")
+            dial = column(root, layout_width=MATCH, layout_height=WRAP, layout_gravity="center",
+                          paddingLeft="16dp", paddingRight="16dp", gravity="center")
+            clock(dial, font, ink, "HH:mm", 16, 44, "center", layout_height="40dp", includeFontPadding="false")
+            clock(dial, font, ink, "d MMM", 10, 13, "center", layout_height="20dp")
+        else:
+            root.set(f"{{{NS}}}background", f"@drawable/wbg_{theme}")
+            root.set(f"{{{NS}}}clipToOutline", "true")
+            if kind == "calendar":
+                image(root, f"almanac_{theme}")
+                page = column(root, layout_width=MATCH, layout_height=MATCH, gravity="center_vertical",
+                              paddingStart="9dp", paddingEnd="5dp", paddingTop="5dp", paddingBottom="5dp")
+                clock(page, font, calendar_ink, "EEE", 12)
+                clock(page, font, calendar_ink, "d", 20, 62, "start|center_vertical",
+                      layout_height="0dp", layout_weight="1", includeFontPadding="false")
+                clock(page, font, calendar_ink, "MMM yyyy", 11)
+            elif kind == "view":
+                strip = node("LinearLayout", root, orientation="horizontal", layout_width=MATCH, layout_height=MATCH)
+                face = column(strip, layout_width="0dp", layout_weight="1", layout_height=MATCH,
+                              gravity="center_vertical", paddingStart="12dp", paddingEnd="5dp")
+                clock(face, font, "#FFFFFF", "HH:mm", 16, 46, "start|center_vertical",
+                      layout_height="54dp", includeFontPadding="false")
+                clock(face, font, accent, "EEE d MMM", 10, 15, layout_height="24dp")
+                node("ImageView", strip, layout_width="0dp", layout_weight="1.05", layout_height=MATCH,
+                     src=f"@drawable/scene_{theme}", scaleType="centerCrop", importantForAccessibility="no")
+            else:
+                image(root, f"scene_{theme}")
+                caption = column(root, layout_width=MATCH, layout_height=WRAP, layout_gravity="bottom",
+                                 paddingStart="18dp", paddingEnd="12dp", paddingTop="24dp", paddingBottom="10dp",
+                                 background="@drawable/widget_caption")
+                clock(caption, font, "#FFFFFF", "HH:mm", 24, 62, layout_height="64dp", includeFontPadding="false")
+                clock(caption, font, "#FFFFFF", "EEEE d MMMM", 12, 17, layout_height="26dp")
+        write(f"layout/w_{kind}_{theme}.xml", root)
+
+for kind, width, height, preview in (
+    ("clock", 2, 2, "plate_duck"), ("calendar", 2, 2, "almanac_duck"),
+    ("view", 4, 2, "scene_duck"), ("large", 4, 4, "scene_duck"),
+):
+    provider = node("appwidget-provider", configure="com.cockronetwork.baantheme.WidgetConfigActivity",
+                    initialLayout=f"@layout/w_{kind}_duck", previewLayout=f"@layout/w_{kind}_duck",
+                    previewImage=f"@drawable/{preview}", minWidth="110dp" if width == 2 else "250dp",
+                    minHeight="110dp" if height == 2 else "250dp", targetCellWidth=width, targetCellHeight=height,
+                    resizeMode="horizontal|vertical", updatePeriodMillis="0", widgetCategory="home_screen|keyguard",
+                    widgetFeatures="reconfigurable")
+    write(f"xml/widget_{kind}_info.xml", provider)

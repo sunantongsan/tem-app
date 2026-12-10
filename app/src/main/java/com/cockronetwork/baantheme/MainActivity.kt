@@ -150,7 +150,7 @@ class MainActivity : AppCompatActivity() {
             card.findViewById<ImageView>(R.id.bg).setImageResource(t.banner)
             val row = card.findViewById<LinearLayout>(R.id.icons)
             sample.forEach { app ->
-                row.addView(ImageView(this).apply { setImageBitmap(IconMaker.make(t, app.icon)) },
+                row.addView(ImageView(this).apply { setImageBitmap(IconMaker.make(this@MainActivity, t, app.icon, app.component.packageName)) },
                     LinearLayout.LayoutParams(0, (52 * dp).toInt(), 1f))
             }
             val go = {

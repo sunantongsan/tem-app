@@ -29,7 +29,7 @@ object Shortcuts {
             .putExtra("theme", theme.id)
         return ShortcutInfoCompat.Builder(c, id)
             .setShortLabel(app.label)
-            .setIcon(IconCompat.createWithBitmap(IconMaker.make(theme, app.icon)))
+            .setIcon(IconCompat.createWithBitmap(IconMaker.make(c, theme, app.icon, app.component.packageName)))
             .setIntent(open)
             .build()
     }

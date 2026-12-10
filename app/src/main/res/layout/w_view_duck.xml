@@ -1,52 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/wbg_duck"
-    android:clipToOutline="true">
-
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="centerCrop"
-        android:src="@drawable/banner_duck" />
-
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:src="@drawable/scrim_left" />
-
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:gravity="center_vertical"
-        android:orientation="vertical"
-        android:paddingStart="18dp">
-
-        <TextClock
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/itim"
-            android:format12Hour="h:mm"
-            android:format24Hour="HH:mm"
-            android:includeFontPadding="false"
-            android:shadowColor="#99000000"
-            android:shadowRadius="6"
-            android:textColor="#FFFFFF"
-            android:textSize="48sp" />
-
-        <TextClock
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/itim"
-            android:format12Hour="EEEE d MMMM"
-            android:format24Hour="EEEE d MMMM"
-            android:shadowColor="#99000000"
-            android:shadowRadius="6"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp" />
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wbg_duck" android:clipToOutline="true">
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="5dp">
+            <TextClock android:layout_width="match_parent" android:layout_height="54dp" android:fontFamily="@font/itim" android:textColor="#FFFFFF" android:format24Hour="HH:mm" android:format12Hour="h:mm" android:gravity="start|center_vertical" android:maxLines="1" android:textSize="16sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="16sp" android:autoSizeMaxTextSize="46sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" />
+            <TextClock android:layout_width="match_parent" android:layout_height="24dp" android:fontFamily="@font/itim" android:textColor="#FFD977" android:format24Hour="EEE d MMM" android:format12Hour="EEE d MMM" android:gravity="start" android:maxLines="1" android:textSize="10sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp" />
+        </LinearLayout>
+        <ImageView android:layout_width="0dp" android:layout_weight="1.05" android:layout_height="match_parent" android:src="@drawable/scene_duck" android:scaleType="centerCrop" android:importantForAccessibility="no" />
     </LinearLayout>
 </FrameLayout>

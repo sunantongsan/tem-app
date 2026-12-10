@@ -85,5 +85,5 @@
     <string name="icon_disabled_msg">ไอคอนธีมนี้ถูกปิดแล้ว กดค้างแล้วลบได้เลย</string>
     <string name="app_missing">ไม่พบแอปนี้ในเครื่องแล้ว</string>
     <string name="about">เกี่ยวกับบ้านธีม</string>
-    <string name="about_sub">เวอร์ชัน 1.2.0 · Cockro Network</string>
+    <string name="about_sub">เวอร์ชัน 1.3.0 · Cockro Network</string>
 </resources>

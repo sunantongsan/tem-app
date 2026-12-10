@@ -65,7 +65,7 @@ class ScreensTest {
     fun icons() {
         Themes.all.forEach { t ->
             val ctx = org.robolectric.RuntimeEnvironment.getApplication()
-            val bmp = IconMaker.make(t, ctx.getDrawable(R.mipmap.ic_launcher)!!)
+            val bmp = IconMaker.make(ctx, t, ctx.getDrawable(R.mipmap.ic_launcher)!!)
             File(out, "icon_${t.id}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }

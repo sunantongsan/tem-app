@@ -3,8 +3,6 @@ package com.cockronetwork.baantheme
 import android.content.Context
 import android.graphics.Color
 
-enum class IconShape { OLD_FRAME, HEXAGON, DUCK_CIRCLE, FLOWER, SQUIRCLE, SEA_CIRCLE }
-
 data class AppTheme(
     val id: String,
     val name: String,
@@ -14,11 +12,8 @@ data class AppTheme(
     val thumb: Int,
     val banner: Int,
     val motif: Int,
-    val frameStart: Int,
-    val frameEnd: Int,
-    val frameStroke: Int?,
-    val shape: IconShape,
-    val sepiaIcons: Boolean = false,
+    val iconPlate: Int,
+    val iconInk: Int,
 )
 
 object Themes {
@@ -26,38 +21,32 @@ object Themes {
         AppTheme(
             "vintage", "ย้อนยุค", "กระดาษเก่า แผนที่โบราณ เข็มทิศ",
             R.font.charm_bold, R.drawable.wall_vintage, R.drawable.thumb_vintage, R.drawable.banner_vintage, R.drawable.motif_vintage,
-            Color.parseColor("#F6E9CB"), Color.parseColor("#D8B97E"), Color.parseColor("#6B4320"),
-            IconShape.OLD_FRAME, sepiaIcons = true,
+            R.drawable.plate_vintage, Color.parseColor("#FFF1D3"),
         ),
         AppTheme(
             "future", "อนาคต", "แสงนีออน ตารางดิจิทัล โลกไซเบอร์",
             R.font.chakra_petch, R.drawable.wall_future, R.drawable.thumb_future, R.drawable.banner_future, R.drawable.motif_future,
-            Color.parseColor("#2A0B4A"), Color.parseColor("#07021A"), Color.parseColor("#21F3FF"),
-            IconShape.HEXAGON,
+            R.drawable.plate_future, Color.parseColor("#99F9FF"),
         ),
         AppTheme(
             "duck", "เป็ดเป็ด", "ฝูงเป็ดจาก Duck War สงคราม เป็ด เป็ด",
             R.font.itim, R.drawable.wall_duck, R.drawable.thumb_duck, R.drawable.banner_duck, R.drawable.motif_duck,
-            Color.parseColor("#FFF08A"), Color.parseColor("#FFC928"), Color.parseColor("#3B2A12"),
-            IconShape.DUCK_CIRCLE,
+            R.drawable.plate_duck, Color.parseColor("#553019"),
         ),
         AppTheme(
             "flowers", "ดอกไม้", "ดอกไม้หวาน ๆ โทนชมพูพาสเทล",
             R.font.mali, R.drawable.wall_flowers, R.drawable.thumb_flowers, R.drawable.banner_flowers, R.drawable.motif_flowers,
-            Color.parseColor("#FFF4F8"), Color.parseColor("#FFC2D8"), Color.parseColor("#F06292"),
-            IconShape.FLOWER,
+            R.drawable.plate_flowers, Color.parseColor("#73314F"),
         ),
         AppTheme(
             "mountain", "วิวภูเขา", "ทิวเขายามเช้า หมอกบาง ๆ",
             R.font.kanit_light, R.drawable.wall_mountain, R.drawable.thumb_mountain, R.drawable.banner_mountain, R.drawable.motif_mountain,
-            Color.parseColor("#4A4C8C"), Color.parseColor("#E2928A"), null,
-            IconShape.SQUIRCLE,
+            R.drawable.plate_mountain, Color.parseColor("#FCEDC0"),
         ),
         AppTheme(
             "sea", "วิวทะเล", "พระอาทิตย์ตกริมทะเล ต้นมะพร้าว",
             R.font.mitr, R.drawable.wall_sea, R.drawable.thumb_sea, R.drawable.banner_sea, R.drawable.motif_sea,
-            Color.parseColor("#6A3D8A"), Color.parseColor("#F2766B"), null,
-            IconShape.SEA_CIRCLE,
+            R.drawable.plate_sea, Color.parseColor("#093F49"),
         ),
     )
 
