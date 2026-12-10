@@ -43,6 +43,9 @@ class MainActivity : AppCompatActivity() {
         Ads.init(this)
         Ads.banner(this, findViewById(R.id.ad_banner))
         if (savedInstanceState == null) Ads.appOpen(this)
+
+        // new themes / pictures from the content patch (no app update needed)
+        ContentPatch.sync(this) { if (!isDestroyed) show(tab) }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -103,7 +106,7 @@ class MainActivity : AppCompatActivity() {
             }
             Themes.all.forEach { t ->
                 val box = FrameLayout(this)
-                val v = WidgetRenderer.build(this, kind, t.id).apply(this, box)
+                val v = WidgetRenderer.build(this, kind, t.id).apply(applicationContext, box)
                 box.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
                 // a clickable cover so taps don't go to the widget's own views
                 val cover = View(this).apply {
@@ -151,7 +154,7 @@ class MainActivity : AppCompatActivity() {
             card.findViewById<TextView>(R.id.name).apply {
                 text = t.name; typeface = ResourcesCompat.getFont(this@MainActivity, t.font)
             }
-            card.findViewById<ImageView>(R.id.bg).setImageResource(t.banner)
+            t.banner.into(card.findViewById(R.id.bg), 900)
             val row = card.findViewById<LinearLayout>(R.id.icons)
             sample.forEach { app ->
                 row.addView(ImageView(this).apply { setImageBitmap(IconMaker.make(this@MainActivity, t, app.icon, app.component.packageName)) },
@@ -184,6 +187,13 @@ class MainActivity : AppCompatActivity() {
         row(R.drawable.ic_apps, R.string.perm_title, R.string.perm_row_sub) { ShortcutPermission.check(this, force = true) {} }
         row(R.drawable.ic_widget, R.string.two_icons_title, R.string.two_icons_row_sub) { Help.twoIcons(this) }
         row(R.drawable.ic_restore, R.string.restore_title, R.string.restore_row_sub) { Help.restore(this) }
+        row(R.drawable.ic_palette, R.string.check_new, R.string.check_new_sub) {
+            Toast.makeText(this, R.string.checking, Toast.LENGTH_SHORT).show()
+            ContentPatch.sync(this, force = true) {
+                Toast.makeText(this, R.string.new_themes_arrived, Toast.LENGTH_LONG).show()
+                show(R.id.tab_settings)
+            }
+        }
         row(R.drawable.ic_wall, R.string.about, R.string.about_sub) {}
         return ScrollView(this).apply { addView(col) }
     }
@@ -212,8 +222,8 @@ class ThemeAdapter(private val current: String? = null, private val onPick: (App
 
     override fun onBindViewHolder(h: VH, pos: Int) {
         val t = Themes.all[pos]
-        h.thumb.setImageResource(t.thumb)
-        h.motif.setImageResource(t.motif)
+        t.thumb.into(h.thumb, 480)
+        t.motif.into(h.motif, 160)
         h.name.text = t.name
         h.name.typeface = ResourcesCompat.getFont(h.itemView.context, t.font)
         h.desc.text = t.desc

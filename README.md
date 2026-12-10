@@ -23,8 +23,11 @@
 - **ไม่มีโฆษณานอกแอป** (กดไอคอนธีม / วิดเจ็ต / หน้าจอหลัก) ตามนโยบาย Google Play
 - ขึ้นจริง: เปลี่ยน App ID ใน `app/build.gradle.kts` และรหัสหน่วยโฆษณาใน `Ads.kt`
 
+## แพตช์ธีม (ไม่ต้อง build)
+เพิ่มธีมใหม่หรือเปลี่ยนรูปได้จากโฟลเดอร์ `content/` — แอปโหลดเองตอนเปิดแอป ดูวิธีใน [content/README.md](content/README.md)
+
 ## Build
-- push ขึ้น `main` → GitHub Actions สร้าง APK ให้ (ดูที่แท็บ Actions → artifact `baan-theme-apk`)
+- GitHub Actions **ไม่ build อัตโนมัติ** แล้ว: กด Actions → Build APK → Run workflow หรือ push tag เช่น `v1.5.0`
 - ถ้าจะเซ็น release สำหรับ Play Store ให้ตั้ง secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`
 - เครื่องตัวเอง: `./gradlew assembleDebug`
 

@@ -13,7 +13,7 @@ import kotlin.math.roundToInt
 /** Use the same artwork for previews, new shortcuts and existing pinned shortcuts. */
 object IconMaker {
     const val SIZE = 192
-    private val plates = LruCache<Int, Bitmap>(6)
+    private val plates = LruCache<String, Bitmap>(8)
     private val platePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val bounds = Rect(0, 0, SIZE, SIZE)
 
@@ -38,8 +38,9 @@ object IconMaker {
     )
 
     fun make(context: Context, theme: AppTheme, appIcon: Drawable, packageName: String = ""): Bitmap {
-        val plate = plates.get(theme.iconPlate) ?: BitmapFactory.decodeResource(context.resources, theme.iconPlate)
-            .also { plates.put(theme.iconPlate, it) }
+        val key = theme.id + "|" + theme.iconPlate
+        val plate = plates.get(key) ?: (theme.iconPlate.bitmap(context, SIZE * 2) ?: Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888))
+            .also { plates.put(key, it) }
         val result = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(result)
         canvas.drawBitmap(plate, null, bounds, platePaint)

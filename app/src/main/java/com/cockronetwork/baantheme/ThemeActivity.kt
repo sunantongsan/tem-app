@@ -38,11 +38,10 @@ class ThemeActivity : AppCompatActivity() {
             typeface = ResourcesCompat.getFont(this@ThemeActivity, theme.font)
         }
         findViewById<TextView>(R.id.desc).text = theme.desc
-        findViewById<ImageView>(R.id.wall).setImageResource(theme.thumb)
+        theme.thumb.into(findViewById(R.id.wall), 480)
         // load the sharp wallpaper after the screen is up
         io.execute {
-            val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
-            val bmp = BitmapFactory.decodeResource(resources, theme.wall, opts)
+            val bmp = theme.wall.bitmap(this, 1100)
             main.post { if (!isDestroyed) findViewById<ImageView>(R.id.wall).setImageBitmap(bmp) }
         }
 
@@ -71,7 +70,7 @@ class ThemeActivity : AppCompatActivity() {
 
     private fun showWidgetPreview(containerId: Int, kind: WidgetKind) {
         val box = findViewById<FrameLayout>(containerId)
-        val v = WidgetRenderer.build(this, kind, theme.id).apply(this, box)
+        val v = WidgetRenderer.build(this, kind, theme.id).apply(applicationContext, box)
         box.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 

@@ -41,7 +41,7 @@ class ThemeSetupActivity : AppCompatActivity() {
             text = getString(R.string.setup_title, theme.name)
             typeface = ResourcesCompat.getFont(this@ThemeSetupActivity, theme.font)
         }
-        findViewById<ImageView>(R.id.thumb).setImageResource(theme.thumb)
+        theme.thumb.into(findViewById(R.id.thumb), 480)
 
         bindStep(R.id.step1, 1, R.string.step_wall, R.string.step_wall_desc, R.string.set_wallpaper) { startWallpaper() }
         bindStep(R.id.step2, 2, R.string.step_icons, R.string.step_icons_desc, R.string.install_icons) {

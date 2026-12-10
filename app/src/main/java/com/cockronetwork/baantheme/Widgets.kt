@@ -19,38 +19,39 @@ enum class WidgetKind(val label: Int, val size: Int) {
 
 object WidgetRenderer {
 
-    fun layout(kind: WidgetKind, themeId: String): Int = when (kind) {
-        WidgetKind.CLOCK -> when (themeId) {
-            "vintage" -> R.layout.w_clock_vintage
-            "future" -> R.layout.w_clock_future
-            "flowers" -> R.layout.w_clock_flowers
-            "mountain" -> R.layout.w_clock_mountain
-            "sea" -> R.layout.w_clock_sea
-            else -> R.layout.w_clock_duck
+    /** layouts are made per font (tools/gen_res.py); pictures and colours are set below */
+    fun layout(kind: WidgetKind, font: String): Int = when (kind) {
+        WidgetKind.CLOCK -> when (font) {
+            "charm_bold" -> R.layout.w_clock_charm_bold
+            "chakra_petch" -> R.layout.w_clock_chakra_petch
+            "mali" -> R.layout.w_clock_mali
+            "kanit_light" -> R.layout.w_clock_kanit_light
+            "mitr" -> R.layout.w_clock_mitr
+            else -> R.layout.w_clock_itim
         }
-        WidgetKind.CALENDAR -> when (themeId) {
-            "vintage" -> R.layout.w_calendar_vintage
-            "future" -> R.layout.w_calendar_future
-            "flowers" -> R.layout.w_calendar_flowers
-            "mountain" -> R.layout.w_calendar_mountain
-            "sea" -> R.layout.w_calendar_sea
-            else -> R.layout.w_calendar_duck
+        WidgetKind.CALENDAR -> when (font) {
+            "charm_bold" -> R.layout.w_calendar_charm_bold
+            "chakra_petch" -> R.layout.w_calendar_chakra_petch
+            "mali" -> R.layout.w_calendar_mali
+            "kanit_light" -> R.layout.w_calendar_kanit_light
+            "mitr" -> R.layout.w_calendar_mitr
+            else -> R.layout.w_calendar_itim
         }
-        WidgetKind.VIEW -> when (themeId) {
-            "vintage" -> R.layout.w_view_vintage
-            "future" -> R.layout.w_view_future
-            "flowers" -> R.layout.w_view_flowers
-            "mountain" -> R.layout.w_view_mountain
-            "sea" -> R.layout.w_view_sea
-            else -> R.layout.w_view_duck
+        WidgetKind.VIEW -> when (font) {
+            "charm_bold" -> R.layout.w_view_charm_bold
+            "chakra_petch" -> R.layout.w_view_chakra_petch
+            "mali" -> R.layout.w_view_mali
+            "kanit_light" -> R.layout.w_view_kanit_light
+            "mitr" -> R.layout.w_view_mitr
+            else -> R.layout.w_view_itim
         }
-        WidgetKind.LARGE -> when (themeId) {
-            "vintage" -> R.layout.w_large_vintage
-            "future" -> R.layout.w_large_future
-            "flowers" -> R.layout.w_large_flowers
-            "mountain" -> R.layout.w_large_mountain
-            "sea" -> R.layout.w_large_sea
-            else -> R.layout.w_large_duck
+        WidgetKind.LARGE -> when (font) {
+            "charm_bold" -> R.layout.w_large_charm_bold
+            "chakra_petch" -> R.layout.w_large_chakra_petch
+            "mali" -> R.layout.w_large_mali
+            "kanit_light" -> R.layout.w_large_kanit_light
+            "mitr" -> R.layout.w_large_mitr
+            else -> R.layout.w_large_itim
         }
     }
 
@@ -85,7 +86,36 @@ object WidgetRenderer {
     }
 
     fun build(c: Context, kind: WidgetKind, themeId: String, widgetId: Int = 0): RemoteViews {
-        val rv = RemoteViews(c.packageName, layout(kind, themeId))
+        val t = Themes.byId(themeId)
+        val rv = RemoteViews(c.packageName, layout(kind, t.fontKey))
+        // background: built-in themes have their own rounded shape; patch themes get a tinted panel
+        if (kind != WidgetKind.CLOCK) {
+            val bg = t.widgetBg
+            if (bg != null) {
+                rv.setInt(R.id.root, "setBackgroundResource", bg)
+            } else {
+                rv.setViewVisibility(R.id.panel, android.view.View.VISIBLE)
+                rv.setInt(R.id.panel, "setColorFilter", t.panel)
+            }
+        }
+        when (kind) {
+            WidgetKind.CLOCK -> {
+                t.iconPlate.into(c, rv, R.id.art, 420)
+                rv.setTextColor(R.id.t1, t.ink); rv.setTextColor(R.id.t2, t.ink)
+            }
+            WidgetKind.CALENDAR -> {
+                t.almanac.into(c, rv, R.id.art, 480)
+                rv.setTextColor(R.id.t1, t.calendarInk); rv.setTextColor(R.id.t2, t.calendarInk); rv.setTextColor(R.id.t3, t.calendarInk)
+            }
+            WidgetKind.VIEW -> {
+                t.vignette.into(c, rv, R.id.art, 480)
+                rv.setTextColor(R.id.t1, android.graphics.Color.WHITE); rv.setTextColor(R.id.t2, t.accent)
+            }
+            WidgetKind.LARGE -> {
+                t.scene.into(c, rv, R.id.art, 720)
+                rv.setTextColor(R.id.t1, android.graphics.Color.WHITE); rv.setTextColor(R.id.t2, android.graphics.Color.WHITE)
+            }
+        }
         if (widgetId != 0) {
             val open = Intent(c, ThemeActivity::class.java)
                 .putExtra(ThemeActivity.EXTRA_THEME, themeId)

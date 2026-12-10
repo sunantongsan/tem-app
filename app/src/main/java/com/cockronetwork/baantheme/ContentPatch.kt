@@ -1,0 +1,185 @@
+package com.cockronetwork.baantheme
+
+import android.app.Application
+import android.content.Context
+import android.graphics.Color
+import android.os.Handler
+import android.os.Looper
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+/** Loads saved patch themes as soon as the app (or a widget) starts. */
+class BaanApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        ContentPatch.loadSaved(this)
+    }
+}
+
+/**
+ * Content patch: new themes and new pictures without a new app build.
+ *
+ * The app reads content/themes.json from the GitHub repo, downloads the pictures it lists
+ * into the phone once, and keeps them. Push new pictures + edit themes.json → every phone
+ * gets them the next time the app is opened. See content/README.md.
+ */
+object ContentPatch {
+    private val BASES = listOf(
+        "https://raw.githubusercontent.com/sunantongsan/tem-app/main/content/",
+        "https://cdn.jsdelivr.net/gh/sunantongsan/tem-app@main/content/",
+    )
+    private const val MANIFEST = "themes.json"
+    private const val MIN_GAP_MS = 10 * 60_000L
+
+    private val io = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+    @Volatile private var lastSync = 0L
+
+    private fun dir(c: Context) = File(c.filesDir, "content").apply { mkdirs() }
+
+    /** themes already downloaded earlier (no internet needed) */
+    fun loadSaved(c: Context) {
+        val f = File(dir(c), MANIFEST)
+        if (!f.exists()) return
+        try {
+            Themes.patch = parse(c, JSONObject(f.readText()), requireFiles = true)
+        } catch (_: Exception) {}
+    }
+
+    /**
+     * Fetch the latest manifest + any new pictures in the background.
+     * [onChanged] runs on the main thread only when the theme list changed.
+     */
+    fun sync(c: Context, force: Boolean = false, onChanged: () -> Unit = {}) {
+        val now = System.currentTimeMillis()
+        if (!force && now - lastSync < MIN_GAP_MS) return
+        lastSync = now
+        val app = c.applicationContext
+        io.execute {
+            try {
+                val (base, text) = fetchManifest() ?: return@execute
+                val json = JSONObject(text)
+                val themes = json.optJSONArray("themes") ?: return@execute
+                // download pictures that this phone doesn't have yet
+                for (i in 0 until themes.length()) {
+                    val t = themes.getJSONObject(i)
+                    if (!fitsThisApp(app, t)) continue
+                    val imgs = t.optJSONObject("images") ?: continue
+                    for (key in imgs.keys()) {
+                        val path = imgs.getString(key)
+                        val local = localFile(app, path)
+                        if (local.length() > 0) continue
+                        download(base + path, local)
+                    }
+                }
+                val before = Themes.patch
+                val after = parse(app, json, requireFiles = true)
+                File(dir(app), MANIFEST).writeText(text)
+                Themes.patch = after
+                if (before != after) {
+                    // redraw placed widgets whose theme just changed or arrived
+                    WidgetRenderer.allIds(app).forEach { (id, kind) -> WidgetRenderer.update(app, id, kind) }
+                    main.post(onChanged)
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun fetchManifest(): Pair<String, String>? {
+        for (base in BASES) {
+            try {
+                val text = get(base + MANIFEST + "?t=" + System.currentTimeMillis() / 60_000)
+                    .toString(Charsets.UTF_8)
+                if (text.trim().startsWith("{")) return base to text
+            } catch (_: Exception) {}
+        }
+        return null
+    }
+
+    private fun get(url: String): ByteArray {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        conn.connectTimeout = 10_000
+        conn.readTimeout = 20_000
+        conn.setRequestProperty("Cache-Control", "no-cache")
+        try {
+            if (conn.responseCode != 200) error("HTTP ${conn.responseCode}")
+            return conn.inputStream.use { it.readBytes() }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun download(url: String, to: File) {
+        to.parentFile?.mkdirs()
+        val tmp = File(to.path + ".part")
+        tmp.writeBytes(get(url))
+        if (!tmp.renameTo(to)) tmp.delete()
+    }
+
+    /** a new picture must have a new file name (e.g. wall_v2.webp) so phones download it again */
+    private fun localFile(c: Context, path: String) = File(dir(c), path.replace("..", "_"))
+
+    private fun fitsThisApp(c: Context, t: JSONObject): Boolean {
+        val code = try {
+            @Suppress("DEPRECATION")
+            c.packageManager.getPackageInfo(c.packageName, 0).versionCode
+        } catch (e: Exception) { Int.MAX_VALUE }
+        return t.optInt("minApp", 0) <= code && !t.optBoolean("hidden", false)
+    }
+
+    private fun parse(c: Context, json: JSONObject, requireFiles: Boolean): List<AppTheme> {
+        val arr = json.optJSONArray("themes") ?: return emptyList()
+        val out = ArrayList<AppTheme>()
+        for (i in 0 until arr.length()) {
+            val t = arr.getJSONObject(i)
+            if (!fitsThisApp(c, t)) continue
+            val id = t.optString("id").takeIf { it.isNotBlank() } ?: continue
+            val base = Themes.builtIns.firstOrNull { it.id == id }
+            val imgs = t.optJSONObject("images") ?: JSONObject()
+
+            // a picture listed in the patch wins; otherwise keep the built-in one (when patching a built-in theme)
+            fun img(key: String, fallbackKey: String? = null): Img? {
+                val path = imgs.optString(key).ifBlank { fallbackKey?.let { imgs.optString(it) }.orEmpty() }
+                if (path.isNotBlank()) {
+                    val f = localFile(c, path)
+                    return if (f.length() > 0) Img.File(f.path) else null
+                }
+                return null
+            }
+
+            fun color(key: String, def: Int?): Int? =
+                t.optString(key).takeIf { it.isNotBlank() }?.let { runCatching { Color.parseColor(it) }.getOrNull() } ?: def
+
+            val wall = img("wall") ?: base?.wall
+            if (wall == null) continue // a new theme needs at least its wallpaper
+            if (requireFiles && imgs.has("wall") && img("wall") == null) continue // not downloaded yet
+            val thumb = img("thumb", "wall") ?: base?.thumb ?: wall
+            val theme = AppTheme(
+                id = id,
+                name = t.optString("name").ifBlank { base?.name ?: id },
+                desc = t.optString("desc").ifBlank { base?.desc.orEmpty() },
+                fontKey = t.optString("font").ifBlank { base?.fontKey ?: "itim" },
+                wall = wall,
+                thumb = thumb,
+                banner = img("banner", "wall") ?: base?.banner ?: wall,
+                motif = img("motif") ?: base?.motif ?: thumb,
+                iconPlate = img("plate") ?: base?.iconPlate ?: Img.Res(R.drawable.plate_duck),
+                almanac = img("almanac", "wall") ?: base?.almanac ?: wall,
+                vignette = img("vignette", "wall") ?: base?.vignette ?: wall,
+                scene = img("scene", "wall") ?: base?.scene ?: wall,
+                ink = color("ink", base?.ink) ?: Color.WHITE,
+                calendarInk = color("calendarInk", base?.calendarInk) ?: Color.WHITE,
+                panel = color("panel", base?.panel) ?: Color.parseColor("#2B2340"),
+                accent = color("accent", base?.accent) ?: Color.parseColor("#FFD977"),
+                iconInk = color("iconInk", base?.iconInk) ?: Color.WHITE,
+                widgetBg = base?.widgetBg,
+                fromPatch = base == null,
+            )
+            out.add(theme)
+        }
+        return out
+    }
+}

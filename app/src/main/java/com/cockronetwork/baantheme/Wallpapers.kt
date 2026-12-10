@@ -52,7 +52,7 @@ object Wallpapers {
         Toast.makeText(app, R.string.wall_setting, Toast.LENGTH_SHORT).show()
         io.execute {
             val ok = try {
-                val bmp = BitmapFactory.decodeResource(app.resources, theme.wall)
+                val bmp = theme.wall.bitmap(app, 2600) ?: error("no wallpaper")
                 WallpaperManager.getInstance(app).setBitmap(bmp, null, true, flags)
                 true
             } catch (e: Exception) { false }

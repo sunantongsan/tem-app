@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/art" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:paddingLeft="16dp" android:paddingRight="16dp" android:gravity="center">
+        <TextClock android:id="@+id/t1" android:layout_width="match_parent" android:layout_height="40dp" android:fontFamily="@font/mitr" android:textColor="#FFFFFF" android:format24Hour="HH:mm" android:format12Hour="h:mm" android:gravity="center" android:maxLines="1" android:textSize="16sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="16sp" android:autoSizeMaxTextSize="44sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" />
+        <TextClock android:id="@+id/t2" android:layout_width="match_parent" android:layout_height="20dp" android:fontFamily="@font/mitr" android:textColor="#FFFFFF" android:format24Hour="d MMM" android:format12Hour="d MMM" android:gravity="center" android:maxLines="1" android:textSize="10sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp" />
+    </LinearLayout>
+</FrameLayout>

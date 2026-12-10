@@ -1,9 +1,11 @@
 name: Build APK
 
+# Builds only when asked (Actions → Build APK → Run workflow) or when a version tag is pushed (v1.5.0).
+# Theme pictures in content/ are delivered to phones as a patch and never need a build.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+  push:
+    tags: ["v*"]
 
 jobs:
   build:
