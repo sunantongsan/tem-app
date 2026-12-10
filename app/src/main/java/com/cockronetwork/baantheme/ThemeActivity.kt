@@ -9,7 +9,6 @@ import android.os.Looper
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -46,10 +45,10 @@ class ThemeActivity : AppCompatActivity() {
             main.post { if (!isDestroyed) findViewById<ImageView>(R.id.wall).setImageBitmap(bmp) }
         }
 
-        showWidgetPreview(R.id.pv_clock, WidgetKind.CLOCK)
+        showHomePreview()
         showWidgetPreview(R.id.pv_calendar, WidgetKind.CALENDAR)
         showWidgetPreview(R.id.pv_view, WidgetKind.VIEW)
-        showIconPreview()
+
 
         findViewById<android.view.View>(R.id.btn_wall).setOnClickListener { askWallpaper() }
         findViewById<android.view.View>(R.id.btn_widget).setOnClickListener { askWidget() }
@@ -69,27 +68,43 @@ class ThemeActivity : AppCompatActivity() {
         box.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
-    private fun showIconPreview() {
-        val row = findViewById<LinearLayout>(R.id.pv_icons)
-        val apps = AppList.sample(this, 4)
-        val size = (resources.displayMetrics.density * 48).toInt()
-        apps.forEach { app ->
-            val col = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = android.view.Gravity.CENTER_HORIZONTAL
+    private fun showHomePreview() {
+        val phone = findViewById<FrameLayout>(R.id.phone)
+        val clock = WidgetRenderer.build(this, WidgetKind.CLOCK, theme.id).apply(this, phone)
+        phone.addView(clock)
+        val shortcuts = AppList.sample(this, 4).map { app ->
+            ImageView(this).apply {
+                contentDescription = app.label
+                setImageBitmap(IconMaker.make(theme, app.icon))
+                phone.addView(this)
             }
-            val iv = ImageView(this).apply { setImageBitmap(IconMaker.make(theme, app.icon)) }
-            col.addView(iv, LinearLayout.LayoutParams(size, size))
-            val tv = TextView(this).apply {
-                text = app.label; textSize = 10f; maxLines = 1
-                setTextColor(android.graphics.Color.WHITE)
-                setShadowLayer(4f, 0f, 1f, android.graphics.Color.BLACK)
-                gravity = android.view.Gravity.CENTER
+        }
+        // Coordinates describe a suggested arrangement on a 100 × 100 home screen.
+        val (clockBox, spots) = when (theme.id) {
+            "vintage" -> HomeLayout(7, 61, 56, 17) to listOf(12 to 84, 32 to 84, 54 to 84, 74 to 84)
+            "future" -> HomeLayout(5, 7, 35, 28) to listOf(6 to 56, 23 to 65, 61 to 74, 78 to 83)
+            "duck" -> HomeLayout(60, 5, 33, 19) to listOf(6 to 74, 26 to 77, 51 to 81, 73 to 85)
+            "flowers" -> HomeLayout(5, 7, 44, 18) to listOf(7 to 33, 7 to 48, 7 to 63, 7 to 78)
+            "mountain" -> HomeLayout(53, 73, 42, 22) to listOf(7 to 15, 29 to 31, 18 to 48, 36 to 62)
+            else -> HomeLayout(5, 6, 48, 20) to listOf(7 to 76, 27 to 76, 55 to 84, 75 to 84)
+        }
+        phone.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
+            val w = r - l
+            val h = b - t
+            if (w == or - ol && h == ob - ot) return@addOnLayoutChangeListener
+            fun place(view: android.view.View, x: Int, y: Int, width: Int, height: Int) {
+                view.layoutParams = FrameLayout.LayoutParams(width, height).apply {
+                    leftMargin = w * x / 100
+                    topMargin = h * y / 100
+                }
             }
-            col.addView(tv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            row.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            place(clock, clockBox.x, clockBox.y, w * clockBox.w / 100, h * clockBox.h / 100)
+            val size = minOf(w * 17 / 100, h / 8)
+            shortcuts.zip(spots).forEach { (icon, spot) -> place(icon, spot.first, spot.second, size, size) }
         }
     }
+
+    private data class HomeLayout(val x: Int, val y: Int, val w: Int, val h: Int)
 
     private fun askWallpaper() {
         val opts = arrayOf(getString(R.string.wall_home), getString(R.string.wall_lock), getString(R.string.wall_both))

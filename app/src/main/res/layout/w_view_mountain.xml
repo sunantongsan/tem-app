@@ -29,7 +29,7 @@
         <TextClock
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/kanit_light"
+            android:fontFamily="@font/kanit_medium"
             android:format12Hour="h:mm"
             android:format24Hour="HH:mm"
             android:includeFontPadding="false"
@@ -41,7 +41,7 @@
         <TextClock
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/kanit_light"
+            android:fontFamily="@font/kanit_medium"
             android:format12Hour="EEEE d MMMM"
             android:format24Hour="EEEE d MMMM"
             android:shadowColor="#99000000"
