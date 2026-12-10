@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">บ้านธีม</string>
+    <string name="tagline">วอลเปเปอร์ วิดเจ็ต และไอคอน ในธีมเดียวกัน</string>
+    <string name="pick_theme">เลือกธีมที่ชอบ</string>
+    <string name="widget_clock">นาฬิกาธีม</string>
+    <string name="widget_calendar">ปฏิทินธีม</string>
+    <string name="widget_view">วิวธีม + นาฬิกา</string>
+    <string name="set_wallpaper">ตั้งเป็นวอลเปเปอร์</string>
+    <string name="add_widget">เพิ่มวิดเจ็ต</string>
+    <string name="theme_icons">ไอคอนธีม</string>
+    <string name="wall_home">หน้าจอหลัก</string>
+    <string name="wall_lock">หน้าจอล็อก</string>
+    <string name="wall_both">ทั้งสองหน้าจอ</string>
+    <string name="wall_where">ตั้งวอลเปเปอร์ที่ไหน?</string>
+    <string name="wall_setting">กำลังตั้งวอลเปเปอร์…</string>
+    <string name="wall_done">ตั้งวอลเปเปอร์แล้ว 🎉</string>
+    <string name="wall_fail">ตั้งวอลเปเปอร์ไม่สำเร็จ</string>
+    <string name="widget_which">เลือกวิดเจ็ต</string>
+    <string name="widget_manual">มือถือรุ่นนี้ไม่รองรับการเพิ่มวิดเจ็ตอัตโนมัติ\n\nวิธีเพิ่มเอง: กดค้างที่หน้าจอหลัก → วิดเจ็ต → บ้านธีม แล้วลากวิดเจ็ตมาวาง ระบบจะให้เลือกธีมอีกครั้ง</string>
+    <string name="widget_hint">กด \"เพิ่ม\" ที่หน้าต่างถัดไปเพื่อวางวิดเจ็ตบนหน้าจอหลัก</string>
+    <string name="ok">ตกลง</string>
+    <string name="icons_title">เลือกแอปเพื่อทำไอคอนธีม</string>
+    <string name="icons_hint">แตะแอปที่ต้องการ แล้วกด \"เพิ่ม\" ไอคอนธีมจะไปอยู่บนหน้าจอหลัก</string>
+    <string name="icons_loading">กำลังโหลดรายชื่อแอป…</string>
+    <string name="icon_manual">มือถือรุ่นนี้ไม่รองรับการเพิ่มไอคอนลัดอัตโนมัติ</string>
+    <string name="search_app">ค้นหาแอป</string>
+    <string name="config_title">เลือกธีมของวิดเจ็ตนี้</string>
+    <string name="preview">ตัวอย่าง</string>
+</resources>

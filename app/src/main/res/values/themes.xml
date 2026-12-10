@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BaanTheme" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/brand</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#FF5C8A</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:fontFamily">@font/kanit_light</item>
+        <item name="fontFamily">@font/kanit_light</item>
+        <item name="textAppearanceLabelLarge">@style/TextBtn</item>
+    </style>
+    <style name="TextBtn" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/kanit_medium</item>
+        <item name="fontFamily">@font/kanit_medium</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+</resources>

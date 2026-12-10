@@ -1,0 +1,60 @@
+package com.cockronetwork.baantheme
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
+import java.io.File
+
+/** Renders the app's screens to PNG files in build/screens (run: ./gradlew testDebugUnitTest). */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class ScreensTest {
+    private val out = File("build/screens").apply { mkdirs() }
+
+    private fun snap(a: Activity, name: String) {
+        ShadowLooper.idleMainLooper()
+        Thread.sleep(300)
+        ShadowLooper.idleMainLooper()
+        val root: View = a.window.decorView
+        val w = 1080; val h = 2340
+        root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+        root.layout(0, 0, w, h)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bmp))
+        File(out, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun main() {
+        val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        snap(a, "main")
+    }
+
+    @Test
+    fun themes() {
+        Themes.all.forEach { t ->
+            val i = Intent().putExtra(ThemeActivity.EXTRA_THEME, t.id)
+            val a = Robolectric.buildActivity(ThemeActivity::class.java, i).setup().get()
+            snap(a, "theme_${t.id}")
+        }
+    }
+
+    @Test
+    fun icons() {
+        Themes.all.forEach { t ->
+            val ctx = org.robolectric.RuntimeEnvironment.getApplication()
+            val bmp = IconMaker.make(t, ctx.getDrawable(R.mipmap.ic_launcher)!!)
+            File(out, "icon_${t.id}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+}
