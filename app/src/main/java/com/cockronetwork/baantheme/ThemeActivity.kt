@@ -70,8 +70,12 @@ class ThemeActivity : AppCompatActivity() {
 
     private fun showWidgetPreview(containerId: Int, kind: WidgetKind) {
         val box = findViewById<FrameLayout>(containerId)
-        val v = WidgetRenderer.build(this, kind, theme.id).apply(applicationContext, box)
-        box.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        try {
+            val v = WidgetRenderer.build(this, kind, theme.id).apply(applicationContext, box)
+            box.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        } catch (e: Throwable) {
+            CrashLog.record(this, "theme preview ${kind.name} ${theme.id}", e)
+        }
     }
 
     private fun showIconPreview() {

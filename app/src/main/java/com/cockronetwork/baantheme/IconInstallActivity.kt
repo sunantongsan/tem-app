@@ -66,6 +66,8 @@ class IconInstallActivity : AppCompatActivity() {
     private val main = Handler(Looper.getMainLooper())
     private var apps: List<LaunchApp> = emptyList()
     private val selected = LinkedHashSet<ComponentName>()
+    /** apps that already have a themed icon — they are re-dressed in place, never added twice */
+    private var already: Set<ComponentName> = emptySet()
     private val cache = HashMap<ComponentName, Bitmap>()
     private lateinit var adapter: AppAdapter
     private lateinit var installBtn: MaterialButton
@@ -104,10 +106,13 @@ class IconInstallActivity : AppCompatActivity() {
 
         io.execute {
             val loaded = AppList.popularFirst(AppList.load(this))
+            val placed = try { Shortcuts.pinnedTargets(this) } catch (e: Exception) { emptySet() }
             main.post {
                 if (isDestroyed) return@post
                 apps = loaded
-                loaded.filter { it.component.packageName in AppList.FAVOURITES }.take(12).forEach { selected.add(it.component) }
+                already = placed
+                loaded.filter { it.component.packageName in AppList.FAVOURITES && it.component !in placed }
+                    .take(12).forEach { selected.add(it.component) }
                 findViewById<TextView>(R.id.hint).setText(R.string.icons_hint)
                 adapter.submit(apps)
                 refresh()
@@ -146,7 +151,12 @@ class IconInstallActivity : AppCompatActivity() {
             return
         }
         ShortcutPermission.check(this) {
-            queue = ArrayDeque(apps.filter { it.component in selected })
+            // icons already on the home screen just change to this theme in place
+            if (selected.any { it in already }) {
+                val app = applicationContext
+                io.execute { try { Shortcuts.retheme(app, theme) } catch (_: Exception) {} }
+            }
+            queue = ArrayDeque(apps.filter { it.component in selected && it.component !in already })
             done = 0
             installing = true
             refresh()
@@ -213,7 +223,7 @@ class IconInstallActivity : AppCompatActivity() {
         override fun onBindViewHolder(h: VH, pos: Int) {
             val app = items[pos]
             h.icon.setImageBitmap(iconFor(app))
-            h.label.text = app.label
+            h.label.text = if (app.component in already) getString(R.string.icon_have) else app.label
             val on = app.component in selected
             h.check.setImageResource(if (on) R.drawable.ic_check_on else R.drawable.ic_check_off)
             h.icon.alpha = if (on) 1f else 0.55f

@@ -65,6 +65,8 @@ class ScreensTest {
     fun icons() {
         Themes.all.forEach { t ->
             val ctx = org.robolectric.RuntimeEnvironment.getApplication()
+            val ad = IconMaker.makeAdaptive(ctx, t, ctx.getDrawable(R.mipmap.ic_launcher)!!, "com.google.android.gm")
+            File(out, "adaptive_${t.id}.png").outputStream().use { ad.compress(Bitmap.CompressFormat.PNG, 100, it) }
             val bmp = IconMaker.make(ctx, t, ctx.getDrawable(R.mipmap.ic_launcher)!!)
             File(out, "icon_${t.id}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }

@@ -44,6 +44,17 @@ class MainActivity : AppCompatActivity() {
         Ads.banner(this, findViewById(R.id.ad_banner))
         if (savedInstanceState == null) Ads.appOpen(this)
 
+        if (savedInstanceState == null) showLastCrash()
+
+        // icons placed by older versions get redrawn once in the new adaptive style (no white box)
+        if (Prefs.iconFormat(this) < 2) {
+            val app = applicationContext
+            Thread {
+                try { Shortcuts.refreshAll(app) } catch (e: Throwable) { CrashLog.record(app, "icon refresh", e) }
+                Prefs.setIconFormat(app, 2)
+            }.start()
+        }
+
         // new themes / pictures from the content patch (no app update needed)
         ContentPatch.sync(this) { if (!isDestroyed) show(tab) }
     }
@@ -56,6 +67,21 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (tab == R.id.tab_themes) show(tab) // refresh "ใช้อยู่" badge
+    }
+
+    private fun showLastCrash() {
+        val report = CrashLog.take(this) ?: return
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.crash_title)
+            .setMessage(R.string.crash_msg)
+            .setPositiveButton(R.string.crash_send) { _, _ ->
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_SUBJECT, "บ้านธีม crash")
+                    .putExtra(Intent.EXTRA_TEXT, report)
+                startActivity(Intent.createChooser(send, getString(R.string.crash_send)))
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     fun show(id: Int) {
@@ -106,8 +132,14 @@ class MainActivity : AppCompatActivity() {
             }
             Themes.all.forEach { t ->
                 val box = FrameLayout(this)
-                val v = WidgetRenderer.build(this, kind, t.id).apply(applicationContext, box)
-                box.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                try {
+                    val v = WidgetRenderer.build(this, kind, t.id).apply(applicationContext, box)
+                    box.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                } catch (e: Throwable) {
+                    // one bad preview must not close the app; keep the details for the developer
+                    CrashLog.record(this, "widget preview ${kind.name} ${t.id}", e)
+                    box.setBackgroundResource(R.drawable.bg_chip)
+                }
                 // a clickable cover so taps don't go to the widget's own views
                 val cover = View(this).apply {
                     isClickable = true

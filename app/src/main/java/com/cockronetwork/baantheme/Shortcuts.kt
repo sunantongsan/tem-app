@@ -29,7 +29,7 @@ object Shortcuts {
             .putExtra("theme", theme.id)
         return ShortcutInfoCompat.Builder(c, id)
             .setShortLabel(app.label)
-            .setIcon(IconCompat.createWithBitmap(IconMaker.make(c, theme, app.icon, app.component.packageName)))
+            .setIcon(IconCompat.createWithAdaptiveBitmap(IconMaker.makeAdaptive(c, theme, app.icon, app.component.packageName)))
             .setIntent(open)
             .build()
     }
@@ -57,6 +57,28 @@ object Shortcuts {
             ShortcutManagerCompat.enableShortcuts(c, updated)
             ShortcutManagerCompat.updateShortcuts(c, updated)
         }
+        return updated.size
+    }
+
+    /** apps that already have a themed icon on the home screen */
+    fun pinnedTargets(c: Context): Set<ComponentName> = pinned(c).mapNotNull { info ->
+        info.intent.getStringExtra(EXTRA_TARGET)?.let { ComponentName.unflattenFromString(it) }
+            ?: info.intent.component?.takeIf { it.packageName != c.packageName }
+    }.toSet()
+
+    /** redraw every placed icon in its own theme (after an app update changed how icons are drawn) */
+    fun refreshAll(c: Context): Int {
+        val pinned = pinned(c)
+        if (pinned.isEmpty()) return 0
+        val apps = AppList.load(c).associateBy { it.component }
+        val updated = pinned.mapNotNull { info ->
+            val target = info.intent.getStringExtra(EXTRA_TARGET)?.let { ComponentName.unflattenFromString(it) }
+                ?: info.intent.component?.takeIf { it.packageName != c.packageName }
+            val app = target?.let { apps[it] } ?: return@mapNotNull null
+            val theme = Themes.byId(info.intent.getStringExtra("theme") ?: Prefs.currentTheme(c))
+            build(c, app, theme, info.id)
+        }
+        if (updated.isNotEmpty()) ShortcutManagerCompat.updateShortcuts(c, updated)
         return updated.size
     }
 

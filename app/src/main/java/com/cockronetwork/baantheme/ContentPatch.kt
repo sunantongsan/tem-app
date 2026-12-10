@@ -15,7 +15,47 @@ import java.util.concurrent.Executors
 class BaanApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this)
         ContentPatch.loadSaved(this)
+    }
+}
+
+/**
+ * Keeps the last crash (and caught problems) in a file so the next start can show it and the
+ * user can send it to the developer — there is no way to see a phone's crash log otherwise.
+ */
+object CrashLog {
+    private fun file(c: Context) = File(c.filesDir, "crash.txt")
+
+    fun install(c: Context) {
+        val app = c.applicationContext
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            record(app, "CRASH", e)
+            previous?.uncaughtException(t, e)
+        }
+    }
+
+    fun record(c: Context, what: String, e: Throwable) {
+        try {
+            val sw = java.io.StringWriter()
+            e.printStackTrace(java.io.PrintWriter(sw))
+            val head = "[$what] ${java.util.Date()} · app ${appVersion(c)} · ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} · Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})\n"
+            val f = file(c)
+            val old = if (f.exists()) f.readText().takeLast(6000) else ""
+            f.writeText(old + head + sw.toString().take(6000) + "\n\n")
+        } catch (_: Throwable) {}
+    }
+
+    private fun appVersion(c: Context) = try {
+        c.packageManager.getPackageInfo(c.packageName, 0).versionName
+    } catch (e: Exception) { "?" }
+
+    fun take(c: Context): String? {
+        val f = file(c)
+        if (!f.exists()) return null
+        val s = f.readText(); f.delete()
+        return s.ifBlank { null }
     }
 }
 

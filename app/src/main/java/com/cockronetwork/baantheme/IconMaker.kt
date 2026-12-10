@@ -37,6 +37,41 @@ object IconMaker {
         "com.google.android.contacts" to R.drawable.mark_contacts,
     )
 
+    const val ADAPTIVE = 216
+
+    /**
+     * Home-screen version: an "adaptive" icon (108dp canvas, launcher cuts its own shape).
+     * Launchers put a white box behind plain bitmap shortcuts — adaptive ones get none.
+     */
+    fun makeAdaptive(context: Context, theme: AppTheme, appIcon: Drawable, packageName: String = ""): Bitmap {
+        val face = make(context, theme, appIcon, packageName)
+        val out = Bitmap.createBitmap(ADAPTIVE, ADAPTIVE, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        canvas.drawColor(edgeColor(face))
+        // the visible part of an adaptive icon is the middle 2/3; make the plate fill it
+        val s = (ADAPTIVE * 0.74f).roundToInt()
+        val o = (ADAPTIVE - s) / 2
+        canvas.drawBitmap(face, null, Rect(o, o, o + s, o + s), platePaint)
+        return out
+    }
+
+    /** colour around the plate's edge, used to fill the corners the launcher shape shows */
+    private fun edgeColor(b: Bitmap): Int {
+        var r = 0L; var g = 0L; var bl = 0L; var n = 0L
+        val w = b.width; val h = b.height
+        for (i in 0 until 24) {
+            for ((x, y) in listOf(w * (i + 1) / 26 to h / 8, w * (i + 1) / 26 to h * 7 / 8, w / 8 to h * (i + 1) / 26, w * 7 / 8 to h * (i + 1) / 26)) {
+                val p = b.getPixel(x, y)
+                if (android.graphics.Color.alpha(p) < 200) continue
+                r += android.graphics.Color.red(p); g += android.graphics.Color.green(p); bl += android.graphics.Color.blue(p); n++
+            }
+        }
+        if (n == 0L) return theme0
+        return android.graphics.Color.rgb((r / n).toInt(), (g / n).toInt(), (bl / n).toInt())
+    }
+
+    private const val theme0 = 0xFF2B2340.toInt()
+
     fun make(context: Context, theme: AppTheme, appIcon: Drawable, packageName: String = ""): Bitmap {
         val key = theme.id + "|" + theme.iconPlate
         val plate = plates.get(key) ?: (theme.iconPlate.bitmap(context, SIZE * 2) ?: Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888))

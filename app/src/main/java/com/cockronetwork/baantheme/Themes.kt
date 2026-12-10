@@ -162,6 +162,9 @@ object Prefs {
     fun currentTheme(c: Context): String? = sp(c).getString("current_theme", null)
     fun setCurrentTheme(c: Context, id: String?) = sp(c).edit().putString("current_theme", id).apply()
 
+    fun iconFormat(c: Context) = sp(c).getInt("icon_format", 1)
+    fun setIconFormat(c: Context, v: Int) = sp(c).edit().putInt("icon_format", v).apply()
+
     fun shortcutPermissionSeen(c: Context) = sp(c).getBoolean("perm_seen", false)
     fun setShortcutPermissionSeen(c: Context) = sp(c).edit().putBoolean("perm_seen", true).apply()
 
