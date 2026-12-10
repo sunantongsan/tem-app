@@ -72,6 +72,14 @@
                 </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_wall"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:text="@string/set_wallpaper" />
+
             <TextView
                 android:id="@+id/desc"
                 android:layout_width="match_parent"
@@ -109,10 +117,10 @@
         android:paddingBottom="12dp">
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_wall"
+            android:id="@+id/btn_set"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="@string/set_wallpaper"
+            android:text="@string/apply_set"
             app:cornerRadius="28dp"
             app:icon="@drawable/ic_wall" />
 

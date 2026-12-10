@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:weightSum="100">
+        <FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="68" />
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="27" android:weightSum="100">
+            <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="57" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="40" android:id="@+id/set_clock">
+                <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wbg_mountain" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="8dp" android:paddingBottom="18dp">
+                    <TextClock android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fontFamily="@font/kanit_medium" android:gravity="center" android:format12Hour="h:mm" android:format24Hour="HH:mm" android:includeFontPadding="false" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="46sp" android:textColor="#EDF0CE" />
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:weightSum="100">
+        <FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="4" />
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="14" android:weightSum="100">
+            <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="4" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="48">
+                <TextClock android:id="@+id/set_date" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wbg_mountain" android:gravity="center" android:fontFamily="@font/kanit_medium" android:format12Hour="EEE&#10;d MMM" android:format24Hour="EEE&#10;d MMM" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="19sp" android:maxLines="2" android:padding="6dp" android:includeFontPadding="false" android:textColor="#EDF0CE" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:weightSum="100">
+        <FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="19" />
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="17" android:weightSum="100">
+            <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="7" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="21">
+                <ImageView android:id="@+id/set_dial" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/set_dial" android:src="@drawable/set_mountain_dial" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:weightSum="100">
+        <FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="32" />
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="17" android:weightSum="100">
+            <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="30" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="21">
+                <ImageView android:id="@+id/set_messages" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/set_messages" android:src="@drawable/set_mountain_messages" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:weightSum="100">
+        <FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="48" />
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="17" android:weightSum="100">
+            <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="8" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="21">
+                <ImageView android:id="@+id/set_camera" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/set_camera" android:src="@drawable/set_mountain_camera" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:weightSum="100">
+        <FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="61" />
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="17" android:weightSum="100">
+            <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="33" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="21">
+                <ImageView android:id="@+id/set_browser" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/set_browser" android:src="@drawable/set_mountain_browser" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

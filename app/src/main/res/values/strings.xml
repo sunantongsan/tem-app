@@ -27,4 +27,15 @@
     <string name="search_app">ค้นหาแอป</string>
     <string name="config_title">เลือกธีมของวิดเจ็ตนี้</string>
     <string name="preview">ตัวอย่าง</string>
+    <string name="home_set">ชุดหน้าจอหลัก</string>
+    <string name="apply_set">ใช้ธีมนี้ทั้งชุด</string>
+    <string name="set_confirm">ใช้ภาพนี้เป็นพื้นหลังหน้าจอหลัก พร้อมนาฬิกา วันที่ และทางลัด 4 ปุ่ม หากมีวิดเจ็ตชุดหน้าจอหลักอยู่แล้ว จะเปลี่ยนเป็นชุดนี้ด้วย</string>
+    <string name="set_pin">ตั้งวอลเปเปอร์แล้ว กดเพิ่มในหน้าต่างของระบบเพื่อวางชุดนาฬิกาและไอคอน</string>
+    <string name="set_manual">ตั้งวอลเปเปอร์แล้ว กดค้างที่พื้นที่ว่างบนหน้าจอหลัก เลือก วิดเจ็ต → บ้านธีม → ชุดหน้าจอหลัก แล้วลากไปวาง</string>
+    <string name="set_done">เปลี่ยนวอลเปเปอร์และชุดหน้าจอหลักแล้ว</string>
+    <string name="set_no_app">ไม่พบแอปที่เปิดทางลัดนี้ได้บนเครื่อง</string>
+    <string name="set_dial">โทรศัพท์</string>
+    <string name="set_messages">ข้อความ</string>
+    <string name="set_camera">กล้อง</string>
+    <string name="set_browser">เบราว์เซอร์</string>
 </resources>
