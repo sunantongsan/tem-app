@@ -61,6 +61,8 @@ data class AppTheme(
     val panel: Int,
     val accent: Int,
     val iconInk: Int,
+    /** text on the plain widget panel (left half of the wide widget) */
+    val panelInk: Int = Color.WHITE,
     /** rounded widget background of a built-in theme; patch themes use [panel] instead */
     val widgetBg: Int? = null,
     /** came from a content patch (not built into the app) */
@@ -87,11 +89,12 @@ object Themes {
         id: String, name: String, desc: String, font: String,
         wall: Int, thumb: Int, banner: Int, motif: Int, plate: Int, almanac: Int, vignette: Int, scene: Int,
         ink: String, calendarInk: String, panel: String, accent: String, iconInk: String, bg: Int,
+        panelInk: String = "#FFFFFF",
     ) = AppTheme(
         id, name, desc, font,
         Img.Res(wall), Img.Res(thumb), Img.Res(banner), Img.Res(motif), Img.Res(plate),
         Img.Res(almanac), Img.Res(vignette), Img.Res(scene),
-        c(ink), c(calendarInk), c(panel), c(accent), c(iconInk), bg,
+        c(ink), c(calendarInk), c(panel), c(accent), c(iconInk), c(panelInk), bg,
     )
 
     val builtIns = listOf(
@@ -106,7 +109,7 @@ object Themes {
         builtIn("duck", "เป็ดเป็ด", "ฝูงเป็ดจาก Duck War สงคราม เป็ด เป็ด", "itim",
             R.drawable.wall_duck, R.drawable.thumb_duck, R.drawable.banner_duck, R.drawable.motif_duck,
             R.drawable.plate_duck, R.drawable.almanac_duck, R.drawable.vignette_duck, R.drawable.scene_duck,
-            "#372610", "#442A1E", "#204F4C", "#FFD977", "#553019", R.drawable.wbg_duck),
+            "#372610", "#442A1E", "#FFC928", "#A0430A", "#553019", R.drawable.wbg_duck, panelInk = "#3B2A12"),
         builtIn("flowers", "ดอกไม้", "ดอกไม้หวาน ๆ โทนชมพูพาสเทล", "mali",
             R.drawable.wall_flowers, R.drawable.thumb_flowers, R.drawable.banner_flowers, R.drawable.motif_flowers,
             R.drawable.plate_flowers, R.drawable.almanac_flowers, R.drawable.vignette_flowers, R.drawable.scene_flowers,

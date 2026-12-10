@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/art" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:paddingLeft="20dp" android:paddingRight="20dp" android:paddingTop="16dp" android:paddingBottom="22dp">
+        <TextView android:id="@+id/t1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fontFamily="@font/mali" android:gravity="center" android:maxLines="1" android:textSize="16sp" android:textColor="#FFFFFF" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="44sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" android:text="100%" />
+        <ImageView android:id="@+id/bar" android:layout_width="match_parent" android:layout_height="0dp" android:scaleType="fitCenter" android:importantForAccessibility="no" android:layout_weight="0.45" />
+        <TextView android:id="@+id/t2" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/mali" android:gravity="center" android:maxLines="1" android:textSize="11sp" android:textColor="#FFFFFF" />
+    </LinearLayout>
+</FrameLayout>

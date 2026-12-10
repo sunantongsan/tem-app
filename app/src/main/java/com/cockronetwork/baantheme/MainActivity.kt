@@ -67,6 +67,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (tab == R.id.tab_themes) show(tab) // refresh "ใช้อยู่" badge
+        try { Battery.updateAll(this) } catch (_: Exception) {}
     }
 
     private fun showLastCrash() {
@@ -125,7 +126,7 @@ class MainActivity : AppCompatActivity() {
             sectionTitle(col, "${getString(kind.label)} · ${getString(kind.size)}")
             val row = LinearLayout(this).apply { setPadding((14 * dp).toInt(), 0, (14 * dp).toInt(), 0) }
             val (w, h) = when (kind) {
-                WidgetKind.CLOCK, WidgetKind.CALENDAR -> 150 to 150
+                WidgetKind.CLOCK, WidgetKind.CALENDAR, WidgetKind.BATTERY -> 150 to 150
                 WidgetKind.VIEW -> 300 to 140
                 WidgetKind.LARGE -> 280 to 210
             }

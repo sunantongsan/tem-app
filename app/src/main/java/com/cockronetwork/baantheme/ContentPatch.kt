@@ -215,6 +215,7 @@ object ContentPatch {
                 panel = color("panel", base?.panel) ?: Color.parseColor("#2B2340"),
                 accent = color("accent", base?.accent) ?: Color.parseColor("#FFD977"),
                 iconInk = color("iconInk", base?.iconInk) ?: Color.WHITE,
+                panelInk = color("panelInk", base?.panelInk) ?: Color.WHITE,
                 widgetBg = base?.widgetBg,
                 fromPatch = base == null,
             )

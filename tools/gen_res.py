@@ -20,7 +20,7 @@ FONTS = ["charm_bold", "chakra_petch", "itim", "mali", "kanit_light", "mitr"]
 THEMES = {
     "vintage": ("#42291E", 14),
     "future": ("#151731", 10),
-    "duck": ("#204F4C", 23),
+    "duck": ("#FFC928", 23),
     "flowers": ("#643447", 22),
     "mountain": ("#1C403E", 16),
     "sea": ("#0F4A54", 26),
@@ -79,10 +79,24 @@ for old in (RES / "layout").glob("w_*_*.xml"):
     old.unlink()
 
 for font in FONTS:
+    # battery: themed tile + big percent + bar picture drawn in code
+    root = node("FrameLayout", id="@+id/root", layout_width=MATCH, layout_height=MATCH)
+    image(root, "art", "fitXY")
+    box = column(root, layout_width=MATCH, layout_height=MATCH, gravity="center",
+                 paddingLeft="20dp", paddingRight="20dp", paddingTop="16dp", paddingBottom="22dp")
+    node("TextView", box, id="@+id/t1", layout_width=MATCH, layout_height="0dp", layout_weight="1",
+         fontFamily="@font/" + font, gravity="center", maxLines="1", textSize="16sp", textColor="#FFFFFF",
+         autoSizeTextType="uniform", autoSizeMinTextSize="12sp", autoSizeMaxTextSize="44sp",
+         autoSizeStepGranularity="1sp", includeFontPadding="false", text="100%")
+    image(box, "bar", "fitCenter", layout_height="0dp", layout_weight="0.45")
+    node("TextView", box, id="@+id/t2", layout_width=MATCH, layout_height=WRAP, fontFamily="@font/" + font,
+         gravity="center", maxLines="1", textSize="11sp", textColor="#FFFFFF")
+    write(f"layout/w_battery_{font}.xml", root)
+
     for kind in ("clock", "calendar", "view", "large"):
         root = node("FrameLayout", id="@+id/root", layout_width=MATCH, layout_height=MATCH)
         if kind == "clock":
-            image(root, "art", "fitCenter")
+            image(root, "art", "fitXY")
             dial = column(root, layout_width=MATCH, layout_height=WRAP, layout_gravity="center",
                           paddingLeft="16dp", paddingRight="16dp", gravity="center")
             clock(dial, "t1", font, "HH:mm", 16, 44, "center", layout_height="40dp", includeFontPadding="false")
@@ -121,10 +135,11 @@ for font in FONTS:
 # min* = size when first placed, minResize* = how small the user may shrink it
 SIZES = {
     #          cells  minW minH  minResizeW minResizeH  preview
-    "clock":    (2, 2, 110, 90,   50,  50,  "plate_duck"),
-    "calendar": (2, 2, 110, 90,   70,  70,  "almanac_duck"),
-    "view":     (4, 2, 250, 90,   160, 70,  "vignette_duck"),
-    "large":    (4, 3, 250, 180,  160, 140, "scene_duck"),
+    "clock":    (2, 2, 110, 90,   40, 40, "plate_duck"),
+    "calendar": (2, 2, 110, 90,   40, 40, "almanac_duck"),
+    "battery":  (2, 2, 110, 90,   40, 40, "plate_duck"),
+    "view":     (4, 2, 250, 90,   40, 40, "vignette_duck"),
+    "large":    (4, 3, 250, 180,  40, 40, "scene_duck"),
 }
 for kind, (width, height, min_w, min_h, rs_w, rs_h, preview) in SIZES.items():
     provider = node("appwidget-provider", configure="com.cockronetwork.baantheme.WidgetConfigActivity",
