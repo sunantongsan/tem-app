@@ -11,8 +11,8 @@ android {
         applicationId = "com.cockronetwork.baantheme"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.5.1"
+        versionCode = 8
+        versionName = "1.5.2"
         // AdMob App ID — ตอนนี้เป็นรหัสทดสอบของ Google, เปลี่ยนเป็นของจริงตอนขึ้น Play Store
         manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
     }

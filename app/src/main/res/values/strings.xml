@@ -85,7 +85,7 @@
     <string name="icon_disabled_msg">ไอคอนธีมนี้ถูกปิดแล้ว กดค้างแล้วลบได้เลย</string>
     <string name="app_missing">ไม่พบแอปนี้ในเครื่องแล้ว</string>
     <string name="about">เกี่ยวกับบ้านธีม</string>
-    <string name="about_sub">เวอร์ชัน 1.5.1 · Cockro Network</string>
+    <string name="about_sub">เวอร์ชัน 1.5.2 · Cockro Network</string>
     <string name="check_new">ตรวจหาธีมใหม่</string>
     <string name="check_new_sub">โหลดธีมและภาพใหม่ล่าสุด ไม่ต้องอัปเดตแอป</string>
     <string name="checking">กำลังตรวจหาธีมใหม่…</string>
@@ -94,4 +94,8 @@
     <string name="crash_msg">ขอโทษครับ ครั้งที่แล้วแอปมีปัญหา กด \"ส่งข้อมูล\" แล้วส่งให้ผู้พัฒนา (เช่น วางในแชต) จะได้แก้ตรงจุด</string>
     <string name="crash_send">ส่งข้อมูล</string>
     <string name="icon_have">✓ มีแล้ว</string>
+    <string name="many_title">จะเพิ่มไอคอน %1$d ตัว?</string>
+    <string name="many_msg">ไอคอนธีมเป็นไอคอนที่เพิ่มขึ้นมาอีกตัว (ไอคอนเดิมยังอยู่) ถ้าเพิ่มเยอะ หน้าจอหลักจะมีไอคอนซ้ำหลายหน้าและเลื่อนช้า\n\nแนะนำเลือกเฉพาะแอปที่ใช้บ่อย ไม่เกิน 20 ตัว</string>
+    <string name="many_ok">เพิ่มทั้งหมด</string>
+    <string name="many_back">กลับไปเลือกใหม่</string>
 </resources>

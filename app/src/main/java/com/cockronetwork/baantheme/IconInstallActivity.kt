@@ -146,6 +146,17 @@ class IconInstallActivity : AppCompatActivity() {
     private fun iconFor(app: LaunchApp): Bitmap = cache.getOrPut(app.component) { IconMaker.make(this, theme, app.icon, app.component.packageName) }
 
     private fun startInstall() {
+        val adding = selected.count { it !in already }
+        if (adding > MANY && !confirmedMany) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.many_title, adding))
+                .setMessage(R.string.many_msg)
+                .setPositiveButton(R.string.many_ok) { _, _ -> confirmedMany = true; startInstall() }
+                .setNegativeButton(R.string.many_back, null)
+                .show()
+            return
+        }
+        confirmedMany = false
         if (!Shortcuts.supported(this)) {
             MaterialAlertDialogBuilder(this).setMessage(R.string.icon_manual).setPositiveButton(R.string.ok, null).show()
             return
@@ -165,6 +176,8 @@ class IconInstallActivity : AppCompatActivity() {
     }
 
     private var step = 0
+    private var confirmedMany = false
+    private val MANY = 20
 
     private fun next() {
         if (!installing) return
