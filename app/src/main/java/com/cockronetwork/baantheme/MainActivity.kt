@@ -127,7 +127,7 @@ class MainActivity : AppCompatActivity() {
             val (w, h) = when (kind) {
                 WidgetKind.CLOCK, WidgetKind.CALENDAR -> 150 to 150
                 WidgetKind.VIEW -> 300 to 140
-                WidgetKind.LARGE -> 280 to 280
+                WidgetKind.LARGE -> 280 to 210
             }
             Themes.all.forEachIndexed { ti, t ->
                 val box = FrameLayout(this)

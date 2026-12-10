@@ -30,7 +30,7 @@
     <string name="widget_large">วิวใหญ่ + นาฬิกา</string>
     <string name="size_small">เล็ก</string>
     <string name="size_medium">กลาง</string>
-    <string name="size_large">ใหญ่</string>
+    <string name="size_large">ใหญ่ 4×3</string>
     <string name="tab_themes">ธีม</string>
     <string name="tab_widgets">วิดเจ็ต</string>
     <string name="tab_icons">ไอคอน</string>
@@ -85,7 +85,7 @@
     <string name="icon_disabled_msg">ไอคอนธีมนี้ถูกปิดแล้ว กดค้างแล้วลบได้เลย</string>
     <string name="app_missing">ไม่พบแอปนี้ในเครื่องแล้ว</string>
     <string name="about">เกี่ยวกับบ้านธีม</string>
-    <string name="about_sub">เวอร์ชัน 1.6.0 · Cockro Network</string>
+    <string name="about_sub">เวอร์ชัน 1.6.1 · Cockro Network</string>
     <string name="check_new">ตรวจหาธีมใหม่</string>
     <string name="check_new_sub">โหลดธีมและภาพใหม่ล่าสุด ไม่ต้องอัปเดตแอป</string>
     <string name="checking">กำลังตรวจหาธีมใหม่…</string>

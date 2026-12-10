@@ -82,7 +82,7 @@ for font in FONTS:
     for kind in ("clock", "calendar", "view", "large"):
         root = node("FrameLayout", id="@+id/root", layout_width=MATCH, layout_height=MATCH)
         if kind == "clock":
-            image(root, "art", "fitXY")
+            image(root, "art", "fitCenter")
             dial = column(root, layout_width=MATCH, layout_height=WRAP, layout_gravity="center",
                           paddingLeft="16dp", paddingRight="16dp", gravity="center")
             clock(dial, "t1", font, "HH:mm", 16, 44, "center", layout_height="40dp", includeFontPadding="false")
@@ -117,14 +117,21 @@ for font in FONTS:
                 clock(caption, "t2", font, "EEEE d MMMM", 12, 17, layout_height="26dp")
         write(f"layout/w_{kind}_{font}.xml", root)
 
-for kind, width, height, preview in (
-    ("clock", 2, 2, "plate_duck"), ("calendar", 2, 2, "almanac_duck"),
-    ("view", 4, 2, "vignette_duck"), ("large", 4, 4, "scene_duck"),
-):
+# home-screen sizes (same idea as the big widget apps: small 2x2, medium 4x2, large 4x3)
+# min* = size when first placed, minResize* = how small the user may shrink it
+SIZES = {
+    #          cells  minW minH  minResizeW minResizeH  preview
+    "clock":    (2, 2, 110, 90,   50,  50,  "plate_duck"),
+    "calendar": (2, 2, 110, 90,   70,  70,  "almanac_duck"),
+    "view":     (4, 2, 250, 90,   160, 70,  "vignette_duck"),
+    "large":    (4, 3, 250, 180,  160, 140, "scene_duck"),
+}
+for kind, (width, height, min_w, min_h, rs_w, rs_h, preview) in SIZES.items():
     provider = node("appwidget-provider", configure="com.cockronetwork.baantheme.WidgetConfigActivity",
                     initialLayout=f"@layout/w_{kind}_itim", previewImage=f"@drawable/{preview}",
-                    minWidth="110dp" if width == 2 else "250dp",
-                    minHeight="110dp" if height == 2 else "250dp", targetCellWidth=width, targetCellHeight=height,
+                    minWidth=f"{min_w}dp", minHeight=f"{min_h}dp",
+                    minResizeWidth=f"{rs_w}dp", minResizeHeight=f"{rs_h}dp",
+                    targetCellWidth=width, targetCellHeight=height,
                     resizeMode="horizontal|vertical", updatePeriodMillis="0", widgetCategory="home_screen|keyguard",
                     widgetFeatures="reconfigurable")
     write(f"xml/widget_{kind}_info.xml", provider)
