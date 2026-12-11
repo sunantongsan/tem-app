@@ -89,18 +89,16 @@ object IconMaker {
 
         val mark = marks[packageName]?.let { context.getDrawable(it)?.mutate() }
         mark?.setTint(theme.iconInk)
-        if (mark == null && style == "tint") {
-            // the app's own symbol, re-coloured in the theme colour (every icon matches the theme)
-            Glyph.of(context, appIcon, packageName)?.let { g ->
-                val gp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-                    colorFilter = android.graphics.PorterDuffColorFilter(theme.iconInk, android.graphics.PorterDuff.Mode.SRC_IN)
-                }
-                val longest = 92f
+        if (mark != null || style == "tint") {
+            // the app's own symbol, painted in the theme's style (every icon matches the theme)
+            val g = if (mark != null) GlyphArt.maskOf(mark) else Glyph.of(context, appIcon, packageName)
+            if (g != null) {
+                val longest = if (mark != null) 92f else 96f
                 val s = longest / maxOf(g.width, g.height)
                 val w = g.width * s; val h = g.height * s
                 val l = (SIZE - w) / 2f
-                val t = (SIZE - h) / 2f + if (theme.id == "duck") 6 else 0
-                canvas.drawBitmap(g, null, android.graphics.RectF(l, t, l + w, t + h), gp)
+                val t = (SIZE - h) / 2f + if (theme.id == "duck") 8 else 0
+                GlyphArt.draw(canvas, g, android.graphics.RectF(l, t, l + w, t + h), theme)
                 return result
             }
         }
@@ -232,5 +230,86 @@ object Glyph {
         }
         if (r < l || btm < t) return null
         return Bitmap.createBitmap(b, l, t, r - l + 1, btm - t + 1)
+    }
+}
+
+/**
+ * Paints a symbol the way theme-store icons look: a colour gradient, a soft drop shadow,
+ * a glow for neon themes and a small shine on top — instead of a flat single colour.
+ */
+object GlyphArt {
+    private class Look(val top: Int, val bottom: Int, val glow: Int? = null, val shadow: Int = 0x66000000, val shine: Boolean = true)
+
+    private fun c(h: String) = android.graphics.Color.parseColor(h)
+
+    private fun look(t: AppTheme): Look = when (t.id) {
+        "vintage" -> Look(c("#FFF4CC"), c("#D69A3A"), shadow = 0x99301000.toInt())       // brass / gold
+        "future" -> Look(c("#F2FFFF"), c("#38E6FF"), glow = c("#33F0FF"), shadow = 0x00000000) // neon
+        "duck" -> Look(c("#7A4416"), c("#3E1D06"), shadow = 0x55FFF3B0, shine = false)   // brown on the yellow duck
+        "flowers" -> Look(c("#C2588A"), c("#7A2550"), glow = c("#FFFFFF"), shadow = 0x33000000)
+        "mountain" -> Look(c("#FFF9E3"), c("#E2CC8E"), shadow = 0x88000000.toInt())
+        "sea" -> Look(c("#147C8A"), c("#053A42"), glow = c("#FFFFFF"), shadow = 0x22000000)
+        else -> {
+            val ink = t.iconInk
+            val hsv = FloatArray(3); android.graphics.Color.colorToHSV(ink, hsv)
+            val light = android.graphics.Color.HSVToColor(floatArrayOf(hsv[0], hsv[1] * 0.6f, minOf(1f, hsv[2] * 1.25f + 0.1f)))
+            Look(light, ink)
+        }
+    }
+
+    /** a vector mark → white shape on transparent */
+    fun maskOf(d: android.graphics.drawable.Drawable): Bitmap? = try {
+        val b = Bitmap.createBitmap(160, 160, Bitmap.Config.ARGB_8888)
+        val x = d.constantState?.newDrawable()?.mutate() ?: d
+        x.setTint(android.graphics.Color.WHITE)
+        x.setBounds(0, 0, 160, 160); x.draw(Canvas(b)); b
+    } catch (_: Throwable) { null }
+
+    fun draw(canvas: Canvas, mask: Bitmap, r: android.graphics.RectF, t: AppTheme) {
+        val lk = look(t)
+        val pad = 24
+        val w = r.width().toInt() + pad * 2
+        val h = r.height().toInt() + pad * 2
+        val inner = android.graphics.RectF(pad.toFloat(), pad.toFloat(), (w - pad).toFloat(), (h - pad).toFloat())
+        val bp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+
+        // 1) the shape, filled with the gradient
+        val fill = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val fc = Canvas(fill)
+        fc.drawBitmap(mask, null, inner, bp)
+        val grad = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = android.graphics.LinearGradient(0f, inner.top, 0f, inner.bottom, lk.top, lk.bottom, android.graphics.Shader.TileMode.CLAMP)
+            xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN)
+        }
+        fc.drawRect(0f, 0f, w.toFloat(), h.toFloat(), grad)
+        // shine: a lighter band over the top third
+        if (lk.shine) {
+            val shine = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = android.graphics.LinearGradient(0f, inner.top, 0f, inner.top + inner.height() * 0.45f,
+                    0x66FFFFFF, 0x00FFFFFF, android.graphics.Shader.TileMode.CLAMP)
+                xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP)
+            }
+            fc.drawRect(0f, 0f, w.toFloat(), h.toFloat(), shine)
+        }
+
+        val ox = r.left - pad; val oy = r.top - pad
+        // 2) glow (neon themes) and drop shadow, made from the shape's alpha
+        val shape = fill.extractAlpha()
+        lk.glow?.let { gc ->
+            val gp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = gc; alpha = 170
+                maskFilter = android.graphics.BlurMaskFilter(9f, android.graphics.BlurMaskFilter.Blur.NORMAL)
+            }
+            canvas.drawBitmap(shape, ox, oy, gp)
+        }
+        if (android.graphics.Color.alpha(lk.shadow) > 0) {
+            val sp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = lk.shadow
+                maskFilter = android.graphics.BlurMaskFilter(4f, android.graphics.BlurMaskFilter.Blur.NORMAL)
+            }
+            canvas.drawBitmap(shape, ox, oy + 3f, sp)
+        }
+        // 3) the symbol on top
+        canvas.drawBitmap(fill, ox, oy, bp)
     }
 }
