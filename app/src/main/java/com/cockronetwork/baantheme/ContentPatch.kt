@@ -123,12 +123,14 @@ object ContentPatch {
             for (i in 0 until themes.length()) {
                 val t = themes.getJSONObject(i)
                 if (!fitsThisApp(app, t)) continue
-                val imgs = t.optJSONObject("images") ?: continue
-                for (key in imgs.keys()) {
-                    val path = imgs.getString(key)
-                    val local = localFile(app, path)
-                    if (local.length() > 0) continue
-                    try { download(base + path, local) } catch (_: Exception) {}
+                for (group in listOf("images", "icons")) {
+                    val imgs = t.optJSONObject(group) ?: continue
+                    for (key in imgs.keys()) {
+                        val path = imgs.getString(key)
+                        val local = localFile(app, path)
+                        if (local.length() > 0) continue
+                        try { download(base + path, local) } catch (_: Exception) {}
+                    }
                 }
             }
             val before = Themes.patch
@@ -237,6 +239,12 @@ object ContentPatch {
                 seedColor = color("seed", base?.seedColor),
                 widgetBg = base?.widgetBg,
                 fromPatch = base == null,
+                icons = t.optJSONObject("icons")?.let { ic ->
+                    ic.keys().asSequence().mapNotNull { pkg ->
+                        val f = localFile(c, ic.optString(pkg))
+                        if (ic.optString(pkg).isNotBlank() && f.length() > 0) pkg to (Img.File(f.path) as Img) else null
+                    }.toMap()
+                } ?: emptyMap(),
             )
             out.add(theme)
         }

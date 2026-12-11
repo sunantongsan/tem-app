@@ -296,7 +296,7 @@ class ThemeAdapter(private val current: String? = null, private val onPick: (App
         h.desc.text = t.desc
         h.using.visibility = if (t.id == current) View.VISIBLE else View.GONE
         val c = h.itemView.context
-        val bmps = iconCache.getOrPut(t.id + "|" + t.iconPlate) {
+        val bmps = iconCache.getOrPut(t.id + "|" + t.iconPlate + "|" + Prefs.iconStyle(c) + "|" + t.icons.size) {
             try {
                 AppList.sample(c, 4).take(4).map { IconMaker.make(c, t, it.icon, it.component.packageName) }
             } catch (e: Exception) { emptyList() }

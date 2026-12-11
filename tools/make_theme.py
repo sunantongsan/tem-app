@@ -72,6 +72,9 @@ def main():
         ap.add_argument("--" + k)
     ap.add_argument("--banner-y", type=float, default=0.55, help="where to cut the banner, 0=top 1=bottom")
     ap.add_argument("--hide", action="store_true", help="hide this theme from phones")
+    ap.add_argument("--icon", action="append", default=[], metavar="PACKAGE=FILE",
+                    help="hand-drawn icon for one app, e.g. --icon jp.naver.line.android=line_duck.png (repeat for more)")
+    ap.add_argument("--remove-icon", action="append", default=[], metavar="PACKAGE")
     a = ap.parse_args()
     if a.font and a.font not in FONTS:
         raise SystemExit(f"font must be one of {sorted(FONTS)}")
@@ -126,6 +129,28 @@ def main():
             im = im.convert("RGBA") if key in ("plate", "motif") else im.convert("RGB")
             put(key, crop_ratio(im, size[0] / size[1]).resize(size, Image.LANCZOS), 90)
 
+    # hand-drawn icons (replace the whole icon of that app in this theme)
+    icons = entry.setdefault("icons", {})
+    for spec in a.icon:
+        pkg, _, src = spec.partition("=")
+        if not pkg or not src:
+            raise SystemExit("--icon needs PACKAGE=FILE")
+        im = Image.open(src).convert("RGBA")
+        im = crop_ratio(im, 1).resize((256, 256), Image.LANCZOS)
+        safe = pkg.replace(".", "_")
+        name = f"{a.id}/icons/{safe}_{rev}.webp"
+        save(im, ROOT / name, 92)
+        old = icons.get(pkg)
+        if old and (ROOT / old).exists():
+            (ROOT / old).unlink()
+        icons[pkg] = name
+    for pkg in a.remove_icon:
+        old = icons.pop(pkg, None)
+        if old and (ROOT / old).exists():
+            (ROOT / old).unlink()
+    if not icons:
+        entry.pop("icons", None)
+
     # automatic colours from the wallpaper
     if wall and a.id not in BUILT_IN:
         small = wall.resize((64, 64)).filter(ImageFilter.GaussianBlur(2))
@@ -154,7 +179,7 @@ def main():
 
     manifest["updated"] = rev
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"ok: {a.id} → content/themes.json ({len(images)} pictures). Now commit + push the content folder.")
+    print(f"ok: {a.id} → content/themes.json ({len(images)} pictures, {len(entry.get('icons', {}))} icons). Now commit + push the content folder.")
 
 
 if __name__ == "__main__":

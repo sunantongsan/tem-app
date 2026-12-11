@@ -69,6 +69,8 @@ data class AppTheme(
     val widgetBg: Int? = null,
     /** came from a content patch (not built into the app) */
     val fromPatch: Boolean = false,
+    /** hand-drawn icons from a content patch: package name → picture (replaces the whole icon) */
+    val icons: Map<String, Img> = emptyMap(),
 ) {
     val font: Int get() = Fonts.res(fontKey)
 }
@@ -180,6 +182,10 @@ object Prefs {
 
     fun shortcutPermissionSeen(c: Context) = sp(c).getBoolean("perm_seen", false)
     fun setShortcutPermissionSeen(c: Context) = sp(c).edit().putBoolean("perm_seen", true).apply()
+
+    /** how app icons are drawn: "tint" = the app's symbol in the theme colour (like big theme apps), "frame" = the app's own icon on the theme frame */
+    fun iconStyle(c: Context): String = sp(c).getString("icon_style", "tint") ?: "tint"
+    fun setIconStyle(c: Context, v: String) = sp(c).edit().putString("icon_style", v).apply()
 
     fun backupAsked(c: Context) = sp(c).getBoolean("backup_asked", false)
     fun setBackupAsked(c: Context) = sp(c).edit().putBoolean("backup_asked", true).apply()

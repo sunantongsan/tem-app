@@ -72,7 +72,14 @@ object IconMaker {
 
     private const val theme0 = 0xFF2B2340.toInt()
 
-    fun make(context: Context, theme: AppTheme, appIcon: Drawable, packageName: String = ""): Bitmap {
+    fun make(context: Context, theme: AppTheme, appIcon: Drawable, packageName: String = "",
+             style: String = Prefs.iconStyle(context)): Bitmap {
+        // a hand-drawn icon from a content patch wins
+        theme.icons[packageName]?.bitmap(context, SIZE * 2)?.let { art ->
+            val out = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
+            Canvas(out).drawBitmap(art, null, bounds, platePaint)
+            return out
+        }
         val key = theme.id + "|" + theme.iconPlate
         val plate = plates.get(key) ?: (theme.iconPlate.bitmap(context, SIZE * 2) ?: Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888))
             .also { plates.put(key, it) }
@@ -82,6 +89,21 @@ object IconMaker {
 
         val mark = marks[packageName]?.let { context.getDrawable(it)?.mutate() }
         mark?.setTint(theme.iconInk)
+        if (mark == null && style == "tint") {
+            // the app's own symbol, re-coloured in the theme colour (every icon matches the theme)
+            Glyph.of(context, appIcon, packageName)?.let { g ->
+                val gp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+                    colorFilter = android.graphics.PorterDuffColorFilter(theme.iconInk, android.graphics.PorterDuff.Mode.SRC_IN)
+                }
+                val longest = 92f
+                val s = longest / maxOf(g.width, g.height)
+                val w = g.width * s; val h = g.height * s
+                val l = (SIZE - w) / 2f
+                val t = (SIZE - h) / 2f + if (theme.id == "duck") 6 else 0
+                canvas.drawBitmap(g, null, android.graphics.RectF(l, t, l + w, t + h), gp)
+                return result
+            }
+        }
         val icon = mark ?: appIcon.constantState?.newDrawable(context.resources)?.mutate() ?: appIcon
         val previous = icon.copyBounds()
         val longest = if (mark != null) 88 else 92
@@ -94,5 +116,121 @@ object IconMaker {
         icon.draw(canvas)
         icon.bounds = previous
         return result
+    }
+}
+
+/**
+ * The app's symbol as a shape (alpha mask) so it can be painted in a theme colour —
+ * like the big theme apps do. Uses the phone's own "themed icon" layer when the app has one
+ * (Android 13+), otherwise the icon's front layer, otherwise the part that stands out from
+ * the icon's background colour.
+ */
+object Glyph {
+    private const val S = 192
+    private val cache = LruCache<String, Bitmap>(120)
+
+    fun of(c: Context, icon: Drawable, key: String): Bitmap? {
+        if (key.isNotEmpty()) cache.get(key)?.let { return it }
+        val g = try { make(icon) } catch (_: Throwable) { null } ?: return null
+        if (key.isNotEmpty()) cache.put(key, g)
+        return g
+    }
+
+    private fun render(d: Drawable, size: Int): Bitmap {
+        val b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val old = d.copyBounds()
+        d.setBounds(0, 0, size, size)
+        d.draw(Canvas(b))
+        d.bounds = old
+        return b
+    }
+
+    /** an adaptive-icon layer is 108dp, of which the middle 72dp is visible */
+    private fun layer(d: Drawable): Bitmap {
+        val big = render(d, S * 3 / 2)
+        return Bitmap.createBitmap(big, S / 4, S / 4, S, S)
+    }
+
+    private fun coverage(b: Bitmap): Float {
+        var n = 0; var all = 0
+        for (y in 0 until b.height step 4) for (x in 0 until b.width step 4) {
+            all++; if (android.graphics.Color.alpha(b.getPixel(x, y)) > 128) n++
+        }
+        return n.toFloat() / maxOf(all, 1)
+    }
+
+    private fun make(icon: Drawable): Bitmap? {
+        val d = icon.constantState?.newDrawable()?.mutate() ?: icon
+        var mask: Bitmap? = null
+        if (d is android.graphics.drawable.AdaptiveIconDrawable) {
+            if (android.os.Build.VERSION.SDK_INT >= 33) d.monochrome?.let { mask = layer(it) }
+            if (mask == null) d.foreground?.let { fg -> layer(fg).takeIf { coverage(it) in 0.02f..0.55f }?.let { mask = it } }
+        }
+        val m = mask ?: byContrast(render(d, S)) ?: return null
+        return trim(m)
+    }
+
+    /** keep what differs from the icon's background colour */
+    private fun byContrast(full: Bitmap): Bitmap? {
+        val w = full.width; val h = full.height
+        val px = IntArray(w * h); full.getPixels(px, 0, w, 0, 0, w, h)
+        // background = most common colour on a ring just inside the edge (icons are often round)
+        val counts = HashMap<Int, Int>()
+        val r = w * 0.40; val cx = w / 2.0; val cy = h / 2.0
+        for (i in 0 until 72) {
+            val a = Math.PI * 2 * i / 72
+            val x = (cx + Math.cos(a) * r).toInt().coerceIn(0, w - 1)
+            val y = (cy + Math.sin(a) * r).toInt().coerceIn(0, h - 1)
+            val p = px[y * w + x]
+            if (android.graphics.Color.alpha(p) < 200) continue
+            val q = (p and 0xF0F0F0)
+            counts[q] = (counts[q] ?: 0) + 1
+        }
+        val bgKey = counts.maxByOrNull { it.value }?.key
+        if (bgKey == null) {
+            // no solid background: the icon's own outline is the shape
+            return full.copy(Bitmap.Config.ARGB_8888, true)
+        }
+        var br = 0; var bgc = 0; var bb = 0; var n = 0
+        for (i in 0 until 72) {
+            val a = Math.PI * 2 * i / 72
+            val x = (cx + Math.cos(a) * r).toInt().coerceIn(0, w - 1)
+            val y = (cy + Math.sin(a) * r).toInt().coerceIn(0, h - 1)
+            val p = px[y * w + x]
+            if ((p and 0xF0F0F0) != bgKey) continue
+            br += android.graphics.Color.red(p); bgc += android.graphics.Color.green(p); bb += android.graphics.Color.blue(p); n++
+        }
+        br /= maxOf(n, 1); bgc /= maxOf(n, 1); bb /= maxOf(n, 1)
+        val out = IntArray(w * h)
+        var kept = 0
+        for (i in px.indices) {
+            val p = px[i]
+            val a = android.graphics.Color.alpha(p)
+            if (a == 0) continue
+            val dr = android.graphics.Color.red(p) - br
+            val dg = android.graphics.Color.green(p) - bgc
+            val db = android.graphics.Color.blue(p) - bb
+            val dist = Math.sqrt((dr * dr + dg * dg + db * db).toDouble())
+            val k = ((dist - 45) / 60).coerceIn(0.0, 1.0)
+            val oa = (a * k).toInt()
+            if (oa > 0) { out[i] = android.graphics.Color.argb(oa, 255, 255, 255); if (oa > 128) kept++ }
+        }
+        // nothing stands out (single-colour icon): use its outline instead
+        if (kept < w * h / 200) return full.copy(Bitmap.Config.ARGB_8888, true)
+        return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
+    }
+
+    /** cut away empty space around the shape */
+    private fun trim(b: Bitmap): Bitmap? {
+        val w = b.width; val h = b.height
+        val px = IntArray(w * h); b.getPixels(px, 0, w, 0, 0, w, h)
+        var l = w; var t = h; var r = -1; var btm = -1
+        for (y in 0 until h) for (x in 0 until w) {
+            if (android.graphics.Color.alpha(px[y * w + x]) > 24) {
+                if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > btm) btm = y
+            }
+        }
+        if (r < l || btm < t) return null
+        return Bitmap.createBitmap(b, l, t, r - l + 1, btm - t + 1)
     }
 }

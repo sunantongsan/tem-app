@@ -48,8 +48,7 @@ class ThemeActivity : AppCompatActivity() {
         showWidgetPreview(R.id.pv_clock, WidgetKind.CLOCK)
         showWidgetPreview(R.id.pv_calendar, WidgetKind.CALENDAR)
         showWidgetPreview(R.id.pv_view, WidgetKind.VIEW)
-        findViewById<android.view.View>(R.id.pv_icons).visibility = android.view.View.GONE
-        findViewById<android.view.View>(R.id.btn_icons).visibility = android.view.View.GONE
+        showIconPreview()
         Ads.banner(this, findViewById(R.id.ad_banner))
 
         findViewById<android.view.View>(R.id.btn_apply).setOnClickListener {
@@ -59,9 +58,7 @@ class ThemeActivity : AppCompatActivity() {
             Wallpapers.askWhere(this) { Wallpapers.apply(this, theme, it) }
         }
         findViewById<android.view.View>(R.id.btn_widget).setOnClickListener { askWidget() }
-        findViewById<android.view.View>(R.id.btn_icons).setOnClickListener {
-            startActivity(Intent(this, IconInstallActivity::class.java).putExtra(EXTRA_THEME, theme.id))
-        }
+        findViewById<android.view.View>(R.id.btn_icons).setOnClickListener { pickIconStyle() }
     }
 
     override fun onDestroy() {
@@ -79,8 +76,24 @@ class ThemeActivity : AppCompatActivity() {
         }
     }
 
+    /** "แบบไอคอน": the app's symbol in the theme colour, or the app's own icon on the theme frame */
+    private fun pickIconStyle() {
+        val keys = arrayOf("tint", "frame")
+        val names = arrayOf(getString(R.string.icon_style_tint), getString(R.string.icon_style_frame))
+        val cur = keys.indexOf(Prefs.iconStyle(this)).coerceAtLeast(0)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.icon_style_title)
+            .setSingleChoiceItems(names, cur) { d, which ->
+                Prefs.setIconStyle(this, keys[which])
+                showIconPreview()
+                d.dismiss()
+            }
+            .show()
+    }
+
     private fun showIconPreview() {
         val row = findViewById<LinearLayout>(R.id.pv_icons)
+        row.removeAllViews()
         val apps = AppList.sample(this, 4)
         val size = (resources.displayMetrics.density * 48).toInt()
         apps.forEach { app ->

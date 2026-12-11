@@ -40,7 +40,7 @@
     <string name="apply_theme">ใช้ธีมนี้</string>
     <string name="wallpaper_short">วอลเปเปอร์</string>
     <string name="widget_short">วิดเจ็ต</string>
-    <string name="icons_short">ไอคอน</string>
+    <string name="icons_short">แบบไอคอน</string>
     <string name="cancel">ยกเลิก</string>
     <string name="skip">ข้าม</string>
     <string name="again">อีกครั้ง</string>
@@ -85,7 +85,7 @@
     <string name="icon_disabled_msg">ไอคอนธีมนี้ถูกปิดแล้ว กดค้างแล้วลบได้เลย</string>
     <string name="app_missing">ไม่พบแอปนี้ในเครื่องแล้ว</string>
     <string name="about">เกี่ยวกับบ้านธีม</string>
-    <string name="about_sub">เวอร์ชัน 1.9.2 · Cockro Network</string>
+    <string name="about_sub">เวอร์ชัน 1.10.0 · Cockro Network</string>
     <string name="check_new">ตรวจหาธีมใหม่</string>
     <string name="check_new_sub">โหลดธีมและภาพใหม่ล่าสุด ไม่ต้องอัปเดตแอป</string>
     <string name="checking">กำลังตรวจหาธีมใหม่…</string>
@@ -130,6 +130,9 @@
     <string name="step_home">แต่งทั้งหน้าจอ</string>
     <string name="step_home_desc">ไอคอนทุกแอปเปลี่ยนตามธีม กดครั้งเดียว</string>
     <string name="step_home_btn">ลองดู</string>
+    <string name="icon_style_title">แบบไอคอน</string>
+    <string name="icon_style_tint">สีธีม — ไอคอนทุกแอปเป็นสีเดียวกับธีม</string>
+    <string name="icon_style_frame">กรอบธีม — ไอคอนเดิมของแอปบนกรอบธีม</string>
     <string name="home_search">ค้นหาแอป</string>
     <string name="home_remove">✕ เอาออกจากหน้าจอ</string>
     <string name="home_app_info">ⓘ ข้อมูลแอป</string>

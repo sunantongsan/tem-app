@@ -85,6 +85,7 @@ class HomeActivity : AppCompatActivity() {
     private var currentPage = 0
     private var dragging = false
     private var loaded = false
+    private var iconStyle = ""
 
     private val launcherApps by lazy { getSystemService(LauncherApps::class.java) }
     private val appsChanged = object : LauncherApps.Callback() {
@@ -126,7 +127,9 @@ class HomeActivity : AppCompatActivity() {
         previewCard.visibility = if (preview && !dragging) View.VISIBLE else View.GONE
         // the theme may have been changed in the app
         val t = Themes.byId(Prefs.currentTheme(this))
-        if (t != theme) {
+        val style = Prefs.iconStyle(this)
+        if (t != theme || style != iconStyle) {
+            iconStyle = style
             theme = t
             Icons.clear()
             applyTheme()
@@ -818,7 +821,7 @@ object Icons {
     fun clear() = cache.evictAll()
 
     fun get(c: Context, t: AppTheme, a: HomeApp): Bitmap? {
-        val k = t.id + "|" + a.key
+        val k = t.id + "|" + Prefs.iconStyle(c) + "|" + t.icons.size + "|" + a.key
         cache.get(k)?.let { return it }
         return try {
             val icon = c.packageManager.getActivityIcon(a.component)
