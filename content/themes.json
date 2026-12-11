@@ -113,7 +113,26 @@
       "iconInk": "#FFFFFF",
       "name": "ทะเลอันดามัน",
       "font": "mitr"
+    },
+    {
+      "id": "doi",
+      "images": {
+        "wall": "doi/wall_20261211050440.webp",
+        "thumb": "doi/thumb_20261211050440.webp",
+        "banner": "doi/banner_20261211050440.webp",
+        "almanac": "doi/almanac_20261211050440.webp",
+        "vignette": "doi/vignette_20261211050440.webp",
+        "scene": "doi/scene_20261211050440.webp",
+        "plate": "doi/plate_20261211050440.webp"
+      },
+      "ink": "#2B1A10",
+      "calendarInk": "#2B1A10",
+      "panel": "#35373D",
+      "accent": "#FAC296",
+      "iconInk": "#FFFFFF",
+      "name": "ดอยหมอก",
+      "font": "mali"
     }
   ],
-  "updated": "20261211050402"
+  "updated": "20261211050440"
 }
