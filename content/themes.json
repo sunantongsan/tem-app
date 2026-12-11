@@ -18,7 +18,64 @@
       "iconInk": "#FFE3A1",
       "name": "ดอกบัวทอง",
       "font": "charm_bold"
+    },
+    {
+      "id": "malai",
+      "images": {
+        "wall": "malai/wall_20261211050116.webp",
+        "thumb": "malai/thumb_20261211050116.webp",
+        "banner": "malai/banner_20261211050116.webp",
+        "almanac": "malai/almanac_20261211050116.webp",
+        "vignette": "malai/vignette_20261211050116.webp",
+        "scene": "malai/scene_20261211050116.webp",
+        "plate": "malai/plate_20261211050116.webp"
+      },
+      "ink": "#2B1A10",
+      "calendarInk": "#2B1A10",
+      "panel": "#483628",
+      "accent": "#E3A77A",
+      "iconInk": "#C25A12",
+      "name": "พวงมาลัย",
+      "font": "mali"
+    },
+    {
+      "id": "thong",
+      "images": {
+        "wall": "thong/wall_20261211050116.webp",
+        "thumb": "thong/thumb_20261211050116.webp",
+        "banner": "thong/banner_20261211050116.webp",
+        "almanac": "thong/almanac_20261211050116.webp",
+        "vignette": "thong/vignette_20261211050116.webp",
+        "scene": "thong/scene_20261211050116.webp",
+        "plate": "thong/plate_20261211050116.webp"
+      },
+      "ink": "#FFFFFF",
+      "calendarInk": "#FFFFFF",
+      "panel": "#270803",
+      "accent": "#BC7122",
+      "iconInk": "#FFE08A",
+      "name": "ทองมงคล",
+      "font": "kanit_light"
+    },
+    {
+      "id": "wat",
+      "images": {
+        "wall": "wat/wall_20261211050117.webp",
+        "thumb": "wat/thumb_20261211050117.webp",
+        "banner": "wat/banner_20261211050117.webp",
+        "almanac": "wat/almanac_20261211050117.webp",
+        "vignette": "wat/vignette_20261211050117.webp",
+        "scene": "wat/scene_20261211050117.webp",
+        "plate": "wat/plate_20261211050117.webp"
+      },
+      "ink": "#FFFFFF",
+      "calendarInk": "#FFFFFF",
+      "panel": "#261D22",
+      "accent": "#F7A233",
+      "iconInk": "#F6D27A",
+      "name": "วัดยามเช้า",
+      "font": "charm_bold"
     }
   ],
-  "updated": "20261211050022"
+  "updated": "20261211050117"
 }
