@@ -63,7 +63,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (tab == R.id.tab_themes) show(tab) // refresh "ใช้อยู่" badge
+        if (tab == R.id.tab_themes || tab == R.id.tab_settings) show(tab) // refresh "ใช้อยู่" badge / home-screen row
         try { Battery.updateAll(this) } catch (_: Exception) {}
         // new themes / pictures from the content patch (no app update needed):
         // checked every time the app comes to the front (at most once per 10 minutes)
@@ -234,6 +234,9 @@ class MainActivity : AppCompatActivity() {
             v.setOnClickListener { onClick() }
             col.addView(v)
         }
+        val isHome = HomeSafety.isDefaultHome(this)
+        row(R.drawable.ic_apps, if (isHome) R.string.home_row_on else R.string.home_row,
+            if (isHome) R.string.home_row_on_sub else R.string.home_row_sub) { askHome(isHome) }
         row(R.drawable.ic_widget, R.string.perm_title, R.string.perm_row_sub) { ShortcutPermission.check(this, force = true) {} }
         row(R.drawable.ic_restore, R.string.restore_title, R.string.restore_row_sub) { Help.restore(this) }
         row(R.drawable.ic_palette, R.string.check_new, R.string.check_new_sub) {
@@ -246,6 +249,27 @@ class MainActivity : AppCompatActivity() {
         row(R.drawable.ic_wall, R.string.about, R.string.about_sub) {}
         return ScrollView(this).apply { addView(col) }
     }
+}
+
+private const val REQ_HOME = 7302
+
+/** turn "แต่งทั้งหน้าจอ" on (Baan Theme becomes the home screen) or off */
+private fun MainActivity.askHome(isHome: Boolean) {
+    val go = {
+        val rm = if (android.os.Build.VERSION.SDK_INT >= 29) getSystemService(android.app.role.RoleManager::class.java) else null
+        if (!isHome && rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)) {
+            try {
+                @Suppress("DEPRECATION")
+                startActivityForResult(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME), REQ_HOME)
+            } catch (_: Exception) { HomeSafety.chooseHome(this) }
+        } else HomeSafety.chooseHome(this)
+    }
+    MaterialAlertDialogBuilder(this)
+        .setTitle(R.string.home_intro_title)
+        .setMessage(if (isHome) R.string.home_off_msg else R.string.home_intro_msg)
+        .setPositiveButton(R.string.home_intro_go) { _, _ -> go() }
+        .setNegativeButton(android.R.string.cancel, null)
+        .show()
 }
 
 class ThemeAdapter(private val current: String? = null, private val onPick: (AppTheme) -> Unit) :

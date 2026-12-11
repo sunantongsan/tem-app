@@ -71,4 +71,34 @@ class ScreensTest {
             File(out, "icon_${t.id}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
+
+    @Test
+    fun home() {
+        val app0 = org.robolectric.RuntimeEnvironment.getApplication()
+        val spm = org.robolectric.Shadows.shadowOf(app0.packageManager)
+        listOf("LINE" to "jp.naver.line.android", "Facebook" to "com.facebook.katana", "YouTube" to "com.google.android.youtube",
+            "Chrome" to "com.android.chrome", "Shopee" to "com.shopee.th", "กล้อง" to "com.android.camera", "แกลเลอรี" to "com.miui.gallery",
+            "นาฬิกา" to "com.android.deskclock", "รายชื่อ" to "com.android.contacts", "ข้อความ" to "com.android.mms",
+            "แผนที่" to "com.google.android.apps.maps", "Gmail" to "com.google.android.gm", "TikTok" to "com.zhiliaoapp.musically",
+            "ตั้งค่า" to "com.android.settings", "เครื่องคิดเลข" to "com.android.calculator2", "Play Store" to "com.android.vending",
+        ).forEach { (label, pkg) ->
+            val ri = android.content.pm.ResolveInfo().apply {
+                activityInfo = android.content.pm.ActivityInfo().apply {
+                    packageName = pkg; name = "$pkg.Main"; nonLocalizedLabel = label
+                    applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = pkg }
+                }
+                nonLocalizedLabel = label
+            }
+            spm.addResolveInfoForIntent(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), ri)
+        }
+        listOf("duck", "future", "flowers").forEach { id ->
+            val app = org.robolectric.RuntimeEnvironment.getApplication()
+            Prefs.setCurrentTheme(app, id)
+            val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
+            ShadowLooper.idleMainLooper(); Thread.sleep(600); ShadowLooper.idleMainLooper()
+            // the real phone shows its wallpaper behind; draw the theme's wallpaper for the picture
+            a.window.decorView.background = android.graphics.drawable.BitmapDrawable(a.resources, Themes.byId(id).wall.bitmap(a, 1200))
+            snap(a, "home_$id")
+        }
+    }
 }

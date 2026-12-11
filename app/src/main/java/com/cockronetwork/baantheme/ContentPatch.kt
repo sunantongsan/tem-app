@@ -34,6 +34,7 @@ object CrashLog {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             record(app, "CRASH", e)
+            try { HomeSafety.onCrash(app) } catch (_: Throwable) {}
             previous?.uncaughtException(t, e)
         }
     }

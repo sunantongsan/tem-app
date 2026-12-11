@@ -85,7 +85,7 @@
     <string name="icon_disabled_msg">ไอคอนธีมนี้ถูกปิดแล้ว กดค้างแล้วลบได้เลย</string>
     <string name="app_missing">ไม่พบแอปนี้ในเครื่องแล้ว</string>
     <string name="about">เกี่ยวกับบ้านธีม</string>
-    <string name="about_sub">เวอร์ชัน 1.8.0 · Cockro Network</string>
+    <string name="about_sub">เวอร์ชัน 1.9.0 · Cockro Network</string>
     <string name="check_new">ตรวจหาธีมใหม่</string>
     <string name="check_new_sub">โหลดธีมและภาพใหม่ล่าสุด ไม่ต้องอัปเดตแอป</string>
     <string name="checking">กำลังตรวจหาธีมใหม่…</string>
@@ -105,4 +105,27 @@
     <string name="battery_charging">กำลังชาร์จ ⚡</string>
     <string name="live_desc">วอลเปเปอร์ธีมจากบ้านธีม เปลี่ยนสีแป้นพิมพ์และสีระบบตามธีม</string>
     <string name="live_hint">กด \"ตั้งเป็นวอลเปเปอร์\" ที่หน้าถัดไป (ครั้งแรกครั้งเดียว ต่อไปเปลี่ยนธีมได้ทันที)</string>
+    <string name="home_row">แต่งทั้งหน้าจอ (ทดลอง)</string>
+    <string name="home_row_sub">ใช้บ้านธีมเป็นหน้าจอหลัก ไอคอนทุกแอปเปลี่ยนตามธีม</string>
+    <string name="home_row_on">แต่งทั้งหน้าจออยู่ ✓</string>
+    <string name="home_row_on_sub">กดเพื่อเปลี่ยนกลับไปใช้หน้าจอหลักเดิม</string>
+    <string name="home_intro_title">แต่งทั้งหน้าจอ</string>
+    <string name="home_intro_msg">บ้านธีมจะเป็นหน้าจอหลักของมือถือ ไอคอนทุกแอปเปลี่ยนตามธีมที่ใช้อยู่
+
+• ปัดขึ้น = ดูแอปทั้งหมด
+• กดค้างที่ไอคอน = ลากย้าย / ลบ
+• กดค้างที่ที่ว่าง = เปลี่ยนธีม หรือกลับไปหน้าจอเดิม
+
+ตอนนี้ยังเป็นรุ่นทดลอง ยังวางวิดเจ็ตบนหน้าจอนี้ไม่ได้ (มาในเวอร์ชันถัดไป)
+
+กดถัดไป แล้วเลือก "บ้านธีม"</string>
+    <string name="home_intro_go">ถัดไป</string>
+    <string name="home_off_msg">กดถัดไป แล้วเลือกหน้าจอหลักเดิมของมือถือ</string>
+    <string name="home_search">ค้นหาแอป</string>
+    <string name="home_remove">✕ เอาออกจากหน้าจอ</string>
+    <string name="home_app_info">ⓘ ข้อมูลแอป</string>
+    <string name="home_menu_themes">🎨 เปลี่ยนธีม</string>
+    <string name="home_menu_apps">▦ แอปทั้งหมด</string>
+    <string name="home_menu_other">↩ กลับไปใช้หน้าจอหลักเดิม</string>
+    <string name="home_safe_mode">หน้าจอหลักบ้านธีมมีปัญหา เลยเปิดหน้าจอหลักเดิมให้ก่อน</string>
 </resources>
