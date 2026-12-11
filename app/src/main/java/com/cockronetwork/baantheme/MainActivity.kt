@@ -24,6 +24,9 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class MainActivity : AppCompatActivity() {
+    private val backup = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) Wallpapers.saveBackup(this, uri)
+    }
     private lateinit var page: FrameLayout
     private lateinit var header: TextView
     private var tab = R.id.tab_themes
@@ -122,13 +125,13 @@ class MainActivity : AppCompatActivity() {
     private fun refreshGallery() {
         val rv = page.getChildAt(0) as? RecyclerView ?: return
         val adapter = rv.adapter as? ThemeAdapter ?: return
-        adapter.update(Themes.gallery, Prefs.currentTheme(this), Prefs.iconStyle(this))
+        adapter.update(Themes.gallery, Prefs.backgroundTheme(this), Prefs.iconStyle(this))
         themeCount.text = getString(R.string.gallery_count, adapter.itemCount)
     }
 
     private fun themesPage(): View {
         val columns = if (large) 2 else 3
-        val cards = ThemeAdapter(Themes.gallery, Prefs.currentTheme(this), Prefs.iconStyle(this), large) {
+        val cards = ThemeAdapter(Themes.gallery, Prefs.backgroundTheme(this), Prefs.iconStyle(this), large) {
             openTheme(it)
         }
         gallerySize.setImageResource(if (large) R.drawable.ic_apps else R.drawable.ic_gallery_large)
@@ -281,6 +284,10 @@ class MainActivity : AppCompatActivity() {
         row(R.drawable.ic_apps, if (isHome) R.string.home_row_on else R.string.home_row,
             if (isHome) R.string.home_row_on_sub else R.string.home_row_sub) { askHome(isHome) }
         row(R.drawable.ic_widget, R.string.perm_title, R.string.perm_row_sub) { ShortcutPermission.check(this, force = true) {} }
+        row(R.drawable.ic_wall, R.string.backup_pick, R.string.quick_backup) {
+            backup.launch(androidx.activity.result.PickVisualMediaRequest(
+                androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
         row(R.drawable.ic_restore, R.string.restore_title, R.string.restore_row_sub) { Help.restore(this) }
         row(R.drawable.ic_palette, R.string.check_new, R.string.check_new_sub) {
             Toast.makeText(this, R.string.checking, Toast.LENGTH_SHORT).show()

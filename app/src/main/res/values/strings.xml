@@ -76,7 +76,7 @@
     <string name="backup_msg">ถ้าอยากกลับเป็นแบบเดิมทีหลัง ให้เลือกรูปวอลเปเปอร์เดิมของคุณจากแกลเลอรีเก็บไว้ (Android ไม่ให้แอปอ่านวอลเปเปอร์ปัจจุบันเอง)</string>
     <string name="backup_pick">เลือกรูปเดิม</string>
     <string name="restore_title">กลับเป็นธีมเดิม</string>
-    <string name="restore_row_sub">คืนวอลเปเปอร์ ไอคอน และหน้าจอหลักเดิมของมือถือ</string>
+    <string name="restore_row_sub">กลับไปใช้หน้าจอเดิมและรูปที่เก็บไว้ หรือภาพเริ่มต้นของเครื่อง</string>
     <string name="restore_msg_backup">จะตั้งวอลเปเปอร์กลับเป็นรูปเดิมที่คุณเก็บไว้ และปิดไอคอนธีมที่เคยวางไว้ (ถ้ามี)</string>
     <string name="restore_msg_default">จะตั้งวอลเปเปอร์กลับเป็นค่าเริ่มต้นของมือถือ (ไม่ได้เก็บรูปเดิมไว้) และปิดไอคอนธีมที่เคยวางไว้ (ถ้ามี)</string>
     <string name="restore_go">กลับเป็นแบบเดิม</string>
@@ -85,7 +85,7 @@
     <string name="icon_disabled_msg">ไอคอนธีมนี้ถูกปิดแล้ว กดค้างแล้วลบได้เลย</string>
     <string name="app_missing">ไม่พบแอปนี้ในเครื่องแล้ว</string>
     <string name="about">เกี่ยวกับบ้านธีม</string>
-    <string name="about_sub">เวอร์ชัน 1.11.0 · Cockro Network</string>
+    <string name="about_sub">เวอร์ชัน 1.12.0 · Cockro Network</string>
     <string name="check_new">ตรวจหาธีมใหม่</string>
     <string name="check_new_sub">โหลดธีมและภาพใหม่ล่าสุด ไม่ต้องอัปเดตแอป</string>
     <string name="checking">กำลังตรวจหาธีมใหม่…</string>
@@ -142,14 +142,23 @@
     <string name="home_safe_mode">หน้าจอหลักบ้านธีมมีปัญหา เลยเปิดหน้าจอหลักเดิมให้ก่อน</string>
     <string name="choice_title">อยากเปลี่ยนแค่ไหน?</string>
     <string name="choice_wall">เปลี่ยนแค่ภาพพื้นหลัง</string>
-    <string name="choice_wall_sub">หน้าจอและวิธีใช้เหมือนเดิมทุกอย่าง เพิ่มวิดเจ็ตได้</string>
+    <string name="choice_wall_sub">ตั้งภาพหน้าจอหลักทันที คงไอคอนและวิดเจ็ตเดิมไว้</string>
     <string name="choice_full">เปลี่ยนทั้งหมด</string>
-    <string name="choice_full_sub">ไอคอนทุกแอป สี และภาพพื้นหลัง ตามธีม วิธีใช้ยังเหมือนเดิม</string>
-    <string name="choice_undo">เปลี่ยนใจได้ทุกเมื่อ: ตั้งค่า › กลับเป็นธีมเดิม</string>
+    <string name="choice_full_sub">ใช้บ้านธีมเป็นหน้าจอหลัก พร้อมภาพ ไอคอน สี นาฬิกาและวันที่ ให้ยืนยันกับ Android ครั้งแรก</string>
+    <string name="choice_undo">ไม่เปลี่ยนหน้าจอล็อก • สำรองรูปเดิมได้ในเมนูตั้งค่าก่อนเปลี่ยนธีม</string>
     <string name="restore_msg_home">และพาไปเลือกหน้าจอหลักเดิมของมือถือ ไอคอนจะกลับเป็นแบบเดิมทั้งหมด</string>
     <string name="restore_after_home">ขั้นสุดท้าย: กดปุ่มด้านล่าง แล้วเลือกหน้าจอหลักเดิมของมือถือ (ไม่ใช่ "บ้านธีม")</string>
     <string name="restore_pick_home">เลือกหน้าจอหลักเดิม</string>
     <string name="gallery_count">%1$d ธีม</string>
     <string name="gallery_enlarge">ดูภาพใหญ่ 2 คอลัมน์</string>
     <string name="gallery_compact">ดูธีมทั้งหมด 3 คอลัมน์</string>
+    <string name="quick_ready">เปลี่ยนภาพ ไอคอน สี นาฬิกาและวันที่บนหน้าจอหลักทันที</string>
+    <string name="quick_applying">กำลังเปลี่ยนธีม…</string>
+    <string name="quick_pick">เลือกบ้านธีมเป็นแอปหน้าจอหลัก</string>
+    <string name="quick_unavailable">เครื่องนี้เปิดตัวเลือกหน้าจอหลักไม่ได้ ลองใช้เฉพาะภาพพื้นหลัง</string>
+    <string name="quick_done">เปลี่ยนธีมหน้าจอหลักแล้ว</string>
+    <string name="quick_partial">ใช้ธีมแล้ว แต่บางวิดเจ็ตหรือทางลัดเดิมอาจยังไม่เปลี่ยน</string>
+    <string name="quick_backup">เลือกรูปเก็บไว้สำหรับกลับเป็นธีมเดิม</string>
+    <string name="quick_saved">เก็บรูปเดิมไว้แล้ว</string>
+    <string name="quick_save_failed">เก็บรูปไม่สำเร็จ ลองเลือกรูปอีกครั้ง</string>
 </resources>

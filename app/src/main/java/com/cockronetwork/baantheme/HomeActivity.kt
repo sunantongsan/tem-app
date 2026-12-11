@@ -52,13 +52,19 @@ import kotlin.math.abs
  * Users see it as "แต่งทั้งหน้าจอ": every app icon follows the theme.
  *
  * Step 1: home pages (4x5), dock, app drawer with search, themed icons, drag to move.
- * Not yet: widgets on this home screen, folders, notification dots (next steps).
+ * An integrated clock and date sit above the app grid so no icon needs to move.
  */
 class HomeActivity : AppCompatActivity() {
     private val dp get() = resources.displayMetrics.density
     private fun px(v: Int) = (v * dp).toInt()
 
     private lateinit var root: FrameLayout
+    private lateinit var clockSlot: FrameLayout
+    private val changes = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "current_theme" || key == "icon_style") main.post {
+            if (!isDestroyed && !isFinishing && ::pager.isInitialized) refreshTheme()
+        }
+    }
     private lateinit var pager: RecyclerView
     private lateinit var dots: LinearLayout
     private lateinit var dock: LinearLayout
@@ -109,6 +115,7 @@ class HomeActivity : AppCompatActivity() {
         HomeSafety.visible = true
         WindowCompat.setDecorFitsSystemWindows(window, false)
         buildViews()
+        Prefs.listen(this, changes)
         applyTheme()
         data = HomeStore.load(this)
         reload(first = true)
@@ -116,6 +123,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        Prefs.unlisten(this, changes)
         HomeSafety.visible = false
         try { launcherApps?.unregisterCallback(appsChanged) } catch (_: Exception) {}
         super.onDestroy()
@@ -123,9 +131,14 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (!::previewCard.isInitialized) return
         preview = !HomeSafety.isDefaultHome(this)
+        if (!preview) QuickTheme.take(this)
         previewCard.visibility = if (preview && !dragging) View.VISIBLE else View.GONE
-        // the theme may have been changed in the app
+        refreshTheme()
+    }
+
+    private fun refreshTheme() {
         val t = Themes.byId(Prefs.currentTheme(this))
         val style = Prefs.iconStyle(this)
         if (t != theme || style != iconStyle) {
@@ -285,6 +298,12 @@ class HomeActivity : AppCompatActivity() {
         val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(column, FrameLayout.LayoutParams(-1, -1))
 
+        clockSlot = FrameLayout(this)
+        val clockHeight = if (resources.configuration.screenHeightDp < 650) 48 else 66
+        column.addView(clockSlot, LinearLayout.LayoutParams(-1, px(clockHeight)).apply {
+            setMargins(px(16), px(8), px(16), 0)
+        })
+
         pager = RecyclerView(this).apply {
             layoutManager = LinearLayoutManager(this@HomeActivity, RecyclerView.HORIZONTAL, false)
             adapter = PageAdapter()
@@ -346,6 +365,8 @@ class HomeActivity : AppCompatActivity() {
     private fun applyTheme() {
         theme = Themes.byId(Prefs.currentTheme(this))
         font = try { ResourcesCompat.getFont(this, theme.font) } catch (_: Exception) { null }
+        clockSlot.removeAllViews()
+        clockSlot.addView(ThemeClock.create(this, theme), FrameLayout.LayoutParams(-1, -1))
         dock.background = GradientDrawable().apply {
             cornerRadius = 28 * dp
             setColor(withAlpha(theme.panel, 0x8C))
@@ -870,10 +891,20 @@ object HomeSafety {
         return recent.size >= 2
     }
 
-    fun isDefaultHome(c: Context): Boolean = try {
-        val r = c.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
-        r?.activityInfo?.packageName == c.packageName
-    } catch (_: Exception) { false }
+    fun isDefaultHome(c: Context): Boolean {
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            val held = runCatching {
+                c.getSystemService(android.app.role.RoleManager::class.java)
+                    ?.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)
+            }.getOrNull()
+            if (held == true) return true
+        }
+        return try {
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            c.packageManager.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+                ?.activityInfo?.packageName == c.packageName
+        } catch (_: Exception) { false }
+    }
 
     /** the phone's own home screen */
     fun openOtherHome(c: Context) {

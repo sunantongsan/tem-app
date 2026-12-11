@@ -62,7 +62,6 @@
         </activity>
 
         <activity android:name=".ThemeActivity" android:exported="false" />
-        <activity android:name=".ThemeSetupActivity" android:exported="false" />
         <activity android:name=".IconInstallActivity" android:exported="false" />
         <activity
             android:name=".ShortcutProxyActivity"

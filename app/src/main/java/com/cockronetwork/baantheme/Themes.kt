@@ -185,6 +185,10 @@ object Prefs {
     fun currentTheme(c: Context): String? = sp(c).getString("current_theme", null)
     fun setCurrentTheme(c: Context, id: String?) = sp(c).edit().putString("current_theme", id).apply()
 
+    fun quickHomeOnly(c: Context) = sp(c).contains("background_theme")
+    fun backgroundTheme(c: Context): String? = sp(c).getString("background_theme", null) ?: currentTheme(c)
+    fun setBackgroundTheme(c: Context, id: String?) = sp(c).edit().putString("background_theme", id).apply()
+
     const val LIVE_THEME = "live_theme"
     /** theme shown by the live wallpaper */
     fun liveTheme(c: Context): String? = sp(c).getString(LIVE_THEME, null)

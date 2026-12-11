@@ -23,12 +23,14 @@ class ThemeActivity : AppCompatActivity() {
         const val EXTRA_THEME = "theme"
     }
 
+    private val setup = ThemeSetup(this)
     private lateinit var theme: AppTheme
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setup.restore(savedInstanceState)
         setContentView(R.layout.activity_theme)
         theme = Themes.byId(intent.getStringExtra(EXTRA_THEME))
 
@@ -45,19 +47,13 @@ class ThemeActivity : AppCompatActivity() {
             main.post { if (!isDestroyed) findViewById<ImageView>(R.id.wall).setImageBitmap(bmp) }
         }
 
-        showWidgetPreview(R.id.pv_clock, WidgetKind.CLOCK)
-        showWidgetPreview(R.id.pv_calendar, WidgetKind.CALENDAR)
-        showWidgetPreview(R.id.pv_view, WidgetKind.VIEW)
+        findViewById<FrameLayout>(R.id.pv_view).addView(ThemeClock.create(this, theme),
+            FrameLayout.LayoutParams(-1, -1))
         showIconPreview()
         Ads.banner(this, findViewById(R.id.ad_banner))
 
         findViewById<android.view.View>(R.id.btn_apply).setOnClickListener {
-            // let the user choose: only the wallpaper (phone stays exactly the same) or everything
-            ApplyChoice.ask(this) { full ->
-                startActivity(Intent(this, ThemeSetupActivity::class.java)
-                    .putExtra(EXTRA_THEME, theme.id)
-                    .putExtra(ThemeSetupActivity.EXTRA_FULL, full))
-            }
+            ApplyChoice.ask(this) { full -> setup.apply(theme, full) }
         }
         findViewById<android.view.View>(R.id.btn_wall).setOnClickListener {
             Wallpapers.askWhere(this) { Wallpapers.apply(this, theme, it) }
@@ -71,14 +67,9 @@ class ThemeActivity : AppCompatActivity() {
         io.shutdown()
     }
 
-    private fun showWidgetPreview(containerId: Int, kind: WidgetKind) {
-        val box = findViewById<FrameLayout>(containerId)
-        try {
-            val v = WidgetRenderer.build(this, kind, theme.id).apply(applicationContext, box)
-            box.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        } catch (e: Throwable) {
-            CrashLog.record(this, "theme preview ${kind.name} ${theme.id}", e)
-        }
+    override fun onSaveInstanceState(outState: Bundle) {
+        setup.save(outState)
+        super.onSaveInstanceState(outState)
     }
 
     /** "แบบไอคอน": the app's symbol in the theme colour, or the app's own icon on the theme frame */

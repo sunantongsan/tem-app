@@ -24,10 +24,15 @@ object Wallpapers {
         val app = c.applicationContext
         io.execute {
             try {
+                val tmp = File(app.filesDir, "original_wallpaper.tmp")
                 app.contentResolver.openInputStream(uri)?.use { input ->
-                    backupFile(app).outputStream().use { input.copyTo(it) }
-                }
-            } catch (_: Exception) {}
+                    tmp.outputStream().use { input.copyTo(it) }
+                } ?: error("Cannot read picture")
+                check(tmp.length() > 0 && tmp.renameTo(backupFile(app)))
+                main.post { Toast.makeText(app, R.string.quick_saved, Toast.LENGTH_SHORT).show() }
+            } catch (_: Exception) {
+                main.post { Toast.makeText(app, R.string.quick_save_failed, Toast.LENGTH_SHORT).show() }
+            }
         }
     }
 
@@ -60,6 +65,7 @@ object Wallpapers {
     fun apply(a: Activity, theme: AppTheme, flags: Int, done: (Boolean) -> Unit = {}) {
         val home = flags and WallpaperManager.FLAG_SYSTEM != 0
         val lock = flags and WallpaperManager.FLAG_LOCK != 0
+        if (lock) Prefs.setBackgroundTheme(a, null)
         if (!home) { applyPicture(a, theme, flags, done); return }
         Prefs.setLiveTheme(a, theme.id)
         if (liveActive(a)) {
@@ -102,12 +108,14 @@ object Wallpapers {
             val ok = try {
                 val wm = WallpaperManager.getInstance(app)
                 val f = backupFile(app)
+                val flags = if (Prefs.quickHomeOnly(app)) WallpaperManager.FLAG_SYSTEM
+                    else WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
                 if (f.length() > 0) {
                     val opts = BitmapFactory.Options()
                     val bmp = BitmapFactory.decodeFile(f.path, opts)
-                    wm.setBitmap(bmp, null, true, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
+                    wm.setBitmap(bmp, null, true, flags)
                 } else {
-                    wm.clear(WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
+                    wm.clear(flags)
                 }
                 true
             } catch (e: Exception) { false }
@@ -136,6 +144,7 @@ object Help {
                 Wallpapers.restore(a) { ok ->
                     val icons = Shortcuts.disableAll(a)
                     Prefs.setCurrentTheme(a, null)
+                    Prefs.setBackgroundTheme(a, null)
                     val d = MaterialAlertDialogBuilder(a)
                         .setTitle(if (ok) R.string.restore_done else R.string.wall_fail)
                         .setMessage(a.getString(R.string.restore_after, icons) +
@@ -186,7 +195,7 @@ object ApplyChoice {
         }
         box.addView(card(R.string.choice_wall, R.string.choice_wall_sub, "🖼️", false),
             android.widget.LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(12) })
-        box.addView(card(R.string.choice_full, R.string.choice_full_sub, "✨", true),
+        box.addView(card(R.string.choice_full, if (HomeSafety.isDefaultHome(a)) R.string.quick_ready else R.string.choice_full_sub, "✨", true),
             android.widget.LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(12) })
         box.addView(android.widget.TextView(a).apply {
             setText(R.string.choice_undo); textSize = 13f; setTextColor(0xFF6B6385.toInt())
@@ -194,7 +203,7 @@ object ApplyChoice {
         })
         dialog = MaterialAlertDialogBuilder(a)
             .setTitle(R.string.choice_title)
-            .setView(box)
+            .setView(android.widget.ScrollView(a).apply { addView(box) })
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
