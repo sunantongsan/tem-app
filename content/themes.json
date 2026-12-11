@@ -151,7 +151,26 @@
       "iconInk": "#FFFFFF",
       "name": "novaduck3d",
       "font": "itim"
+    },
+    {
+      "id": "snow3d",
+      "images": {
+        "wall": "snow3d/wall_20261211060617.webp",
+        "thumb": "snow3d/thumb_20261211060617.webp",
+        "banner": "snow3d/banner_20261211060617.webp",
+        "almanac": "snow3d/almanac_20261211060617.webp",
+        "vignette": "snow3d/vignette_20261211060617.webp",
+        "scene": "snow3d/scene_20261211060617.webp",
+        "plate": "snow3d/plate_20261211060617.webp"
+      },
+      "ink": "#FFFFFF",
+      "calendarInk": "#FFFFFF",
+      "panel": "#121A26",
+      "accent": "#158FB9",
+      "iconInk": "#FFFFFF",
+      "name": "snow3d",
+      "font": "itim"
     }
   ],
-  "updated": "20261211060419"
+  "updated": "20261211060617"
 }
