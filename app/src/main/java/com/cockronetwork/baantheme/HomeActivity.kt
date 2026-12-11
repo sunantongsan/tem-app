@@ -65,6 +65,7 @@ class HomeActivity : AppCompatActivity() {
             if (!isDestroyed && !isFinishing && ::pager.isInitialized) refreshTheme()
         }
     }
+    private val smallScreen get() = resources.configuration.screenHeightDp < 690
     private lateinit var pager: RecyclerView
     private lateinit var dots: LinearLayout
     private lateinit var dock: LinearLayout
@@ -91,15 +92,29 @@ class HomeActivity : AppCompatActivity() {
     private var currentPage = 0
     private var dragging = false
     private var loaded = false
+    private var waitingForDrawer = false
     private var iconStyle = ""
 
     private val launcherApps by lazy { getSystemService(LauncherApps::class.java) }
+    private val newPackages = mutableSetOf<String>()
+    private val updateApps = Runnable {
+        val added = newPackages.toSet()
+        newPackages.clear()
+        reload(added)
+    }
+    private fun changed(names: Array<out String>, added: Boolean = false) {
+        if (isDestroyed || io.isShutdown) return
+        if (added) newPackages.addAll(names)
+        Icons.invalidate(names.toSet())
+        main.removeCallbacks(updateApps)
+        main.postDelayed(updateApps, 350)
+    }
     private val appsChanged = object : LauncherApps.Callback() {
-        override fun onPackageRemoved(packageName: String, user: UserHandle) = reload()
-        override fun onPackageAdded(packageName: String, user: UserHandle) = reload(newPackage = packageName)
-        override fun onPackageChanged(packageName: String, user: UserHandle) = reload()
-        override fun onPackagesAvailable(p: Array<out String>, user: UserHandle, replacing: Boolean) = reload()
-        override fun onPackagesUnavailable(p: Array<out String>, user: UserHandle, replacing: Boolean) = reload()
+        override fun onPackageRemoved(packageName: String, user: UserHandle) = changed(arrayOf(packageName))
+        override fun onPackageAdded(packageName: String, user: UserHandle) = changed(arrayOf(packageName), true)
+        override fun onPackageChanged(packageName: String, user: UserHandle) = changed(arrayOf(packageName))
+        override fun onPackagesAvailable(p: Array<out String>, user: UserHandle, replacing: Boolean) = changed(p)
+        override fun onPackagesUnavailable(p: Array<out String>, user: UserHandle, replacing: Boolean) = changed(p)
     }
 
     // ------------------------------------------------------------------ start
@@ -116,9 +131,16 @@ class HomeActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         buildViews()
         Prefs.listen(this, changes)
+        iconStyle = Prefs.iconStyle(this)
         applyTheme()
         data = HomeStore.load(this)
-        reload(first = true)
+        // Existing users can open a dock app immediately, before the label scan ends.
+        apps = data.dock.filterNotNull().mapNotNull { key ->
+            ComponentName.unflattenFromString(key)?.let { HomeApp(it.packageName, it) }
+        }.associateBy { it.key }
+        buildDock()
+        buildDots()
+        reload()
         try { launcherApps?.registerCallback(appsChanged, main) } catch (_: Exception) {}
     }
 
@@ -126,7 +148,14 @@ class HomeActivity : AppCompatActivity() {
         Prefs.unlisten(this, changes)
         HomeSafety.visible = false
         try { launcherApps?.unregisterCallback(appsChanged) } catch (_: Exception) {}
+        main.removeCallbacksAndMessages(null)
+        io.shutdownNow()
         super.onDestroy()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) Icons.trim()
     }
 
     override fun onResume() {
@@ -144,7 +173,6 @@ class HomeActivity : AppCompatActivity() {
         if (t != theme || style != iconStyle) {
             iconStyle = style
             theme = t
-            Icons.clear()
             applyTheme()
             refreshAll()
         }
@@ -153,12 +181,17 @@ class HomeActivity : AppCompatActivity() {
     /** the home button while already at home: close the drawer, go to the first page */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (drawer.visibility == View.VISIBLE) closeDrawer() else pager.smoothScrollToPosition(0)
+        waitingForDrawer = false
+        if (drawer.visibility == View.VISIBLE) closeDrawer()
+        pager.scrollToPosition(0)
+        currentPage = 0
+        buildDots()
     }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (drawer.visibility == View.VISIBLE) closeDrawer()
+        else if (currentPage != 0) { pager.scrollToPosition(0); currentPage = 0; buildDots() }
         else if (preview) finish()
         // a real home screen has nowhere to go back to
     }
@@ -238,27 +271,39 @@ class HomeActivity : AppCompatActivity() {
     }
 
     // ------------------------------------------------------------------ apps
-    private fun reload(first: Boolean = false, newPackage: String? = null) {
+    private fun reload(added: Set<String> = emptySet()) {
+        if (io.isShutdown) return
+        val app = applicationContext
         io.execute {
-            val list = try { HomeApps.load(this) } catch (e: Exception) { CrashLog.record(this, "home apps", e); emptyList() }
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+            val list = try { HomeApps.load(app) } catch (e: Exception) {
+                CrashLog.record(app, "home apps", e)
+                emptyList()
+            }
+            if (list.isEmpty() || Thread.currentThread().isInterrupted) return@execute
+            val index = list.associateBy { it.key }
+            val initial = if (!HomeStore.exists(app)) HomeStore.firstLayout(app, list) else null
             main.post {
-                if (isDestroyed) return@post
-                apps = list.associateBy { it.key }
+                if (isDestroyed || isFinishing) return@post
+                apps = index
                 sorted = list
-                val firstRun = first && !HomeStore.exists(this)
-                if (firstRun) data = HomeStore.firstLayout(this, list)
-                // forget apps that were uninstalled
-                if (data.removeMissing(apps.keys) or firstRun) HomeStore.save(this, data)
-                // a newly installed app goes to the first free cell, like other home screens
-                newPackage?.let { p ->
-                    list.filter { it.component.packageName == p }.forEach { a ->
-                        if (!data.contains(a.key)) data.addToFirstFree(a.key)
+                val firstRun = initial != null && !loaded
+                if (firstRun && initial != null) data = initial
+                var dirty = data.removeMissing(index.keys) || firstRun
+                if (added.isNotEmpty()) list.forEach { a ->
+                    if (a.component.packageName in added && !data.contains(a.key)) {
+                        data.addToFirstFree(a.key)
+                        dirty = true
                     }
-                    HomeStore.save(this, data)
                 }
+                if (dirty) HomeStore.save(this, data)
                 loaded = true
+                filterDrawer(search.text.toString(), notify = false)
                 refreshAll()
-                filterDrawer(search.text.toString())
+                if (waitingForDrawer) {
+                    waitingForDrawer = false
+                    if (hasWindowFocus()) openDrawer()
+                }
             }
         }
     }
@@ -299,13 +344,16 @@ class HomeActivity : AppCompatActivity() {
         root.addView(column, FrameLayout.LayoutParams(-1, -1))
 
         clockSlot = FrameLayout(this)
-        val clockHeight = if (resources.configuration.screenHeightDp < 650) 48 else 66
+        val clockHeight = if (smallScreen) 72 else 108
         column.addView(clockSlot, LinearLayout.LayoutParams(-1, px(clockHeight)).apply {
-            setMargins(px(16), px(8), px(16), 0)
+            setMargins(px(16), if (smallScreen) 0 else px(12), px(16), 0)
         })
 
         pager = RecyclerView(this).apply {
-            layoutManager = LinearLayoutManager(this@HomeActivity, RecyclerView.HORIZONTAL, false)
+            layoutManager = LinearLayoutManager(this@HomeActivity, RecyclerView.HORIZONTAL, false).apply {
+                isItemPrefetchEnabled = false
+            }
+            setItemViewCacheSize(1)
             adapter = PageAdapter()
             overScrollMode = View.OVER_SCROLL_NEVER
             itemAnimator = null
@@ -326,7 +374,7 @@ class HomeActivity : AppCompatActivity() {
 
         dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(px(6), px(8), px(6), px(8))
+            setPadding(px(6), px(5), px(6), px(5))
         }
         column.addView(dock, LinearLayout.LayoutParams(-1, -2).apply { setMargins(px(12), px(4), px(12), px(10)) })
 
@@ -367,10 +415,7 @@ class HomeActivity : AppCompatActivity() {
         font = try { ResourcesCompat.getFont(this, theme.font) } catch (_: Exception) { null }
         clockSlot.removeAllViews()
         clockSlot.addView(ThemeClock.create(this, theme), FrameLayout.LayoutParams(-1, -1))
-        dock.background = GradientDrawable().apply {
-            cornerRadius = 28 * dp
-            setColor(withAlpha(theme.panel, 0x8C))
-        }
+        dock.background = ThemeClock.dock(this, theme)
         drawer.background = GradientDrawable().apply { setColor(withAlpha(theme.panel, 0xF2)) }
         search.background = GradientDrawable().apply {
             cornerRadius = 24 * dp
@@ -395,10 +440,16 @@ class HomeActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
         }
         val img = ImageView(this).apply {
-            setImageBitmap(Icons.get(this@HomeActivity, theme, a))
+            Icons.bind(this, this@HomeActivity.theme, a, iconStyle)
             contentDescription = a.label
         }
-        box.addView(img, LinearLayout.LayoutParams(px(56), px(56)))
+        val side = px(when {
+            !showLabel -> if (smallScreen) 46 else 54
+            onLight -> 50
+            smallScreen -> 40
+            else -> 49
+        })
+        box.addView(img, LinearLayout.LayoutParams(side, side))
         if (showLabel) {
             box.addView(TextView(this).apply {
                 text = a.label
@@ -423,7 +474,7 @@ class HomeActivity : AppCompatActivity() {
         val a = key?.let { apps[it] }
         if (a != null) {
             val v = iconView(a, showLabel)
-            v.setOnLongClickListener { startDrag(v, DragInfo(a.key, slot)); true }
+            v.setOnLongClickListener { if (loaded) startDrag(v, DragInfo(a.key, slot)); true }
             f.addView(v, FrameLayout.LayoutParams(-1, -1))
         } else {
             f.setOnLongClickListener { homeMenu(); true }
@@ -449,15 +500,17 @@ class HomeActivity : AppCompatActivity() {
     private fun buildDock() {
         dock.removeAllViews()
         for (i in 0 until HomeData.DOCK) {
-            dock.addView(cell(Slot.Dock(i), showLabel = false), LinearLayout.LayoutParams(0, px(64), 1f))
+            dock.addView(cell(Slot.Dock(i), showLabel = false), LinearLayout.LayoutParams(0, px(if (smallScreen) 52 else 60), 1f))
         }
     }
 
     private fun buildDots() {
         dots.removeAllViews()
-        val n = data.pages.size
+        val n = data.pages.size + 1
         if (n < 2) return
-        for (i in 0 until n) {
+        val count = minOf(9, n)
+        val start = (currentPage - count / 2).coerceIn(0, n - count)
+        for (i in start until start + count) {
             dots.addView(View(this).apply {
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
@@ -468,7 +521,9 @@ class HomeActivity : AppCompatActivity() {
     }
 
     inner class PageAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-        override fun getItemCount() = data.pages.size
+        // Position 0 has no stored slots. Saved pages keep their original indices.
+        override fun getItemCount() = data.pages.size + 1
+        override fun getItemViewType(position: Int) = if (position == 0) 0 else 1
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             val v = LinearLayout(parent.context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -482,10 +537,30 @@ class HomeActivity : AppCompatActivity() {
             val col = h.itemView as LinearLayout
             col.removeAllViews()
             col.setOnLongClickListener { homeMenu(); true }
+            if (page == 0) {
+                col.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                col.addView(TextView(this@HomeActivity).apply {
+                    text = getString(R.string.home_apps_button)
+                    gravity = Gravity.CENTER
+                    typeface = ResourcesCompat.getFont(context, R.font.kanit_medium)
+                    textSize = 14f
+                    setTextColor(Color.WHITE)
+                    setPadding(px(20), 0, px(20), 0)
+                    background = GradientDrawable().apply {
+                        cornerRadius = 25 * dp
+                        setColor(0xA51A1924.toInt())
+                        setStroke(px(1), 0x50FFFFFF)
+                    }
+                    setOnClickListener { openDrawer() }
+                }, LinearLayout.LayoutParams(-2, px(44)))
+                return
+            }
+            col.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0x30101120, 0x64101120, 0x30101120)).apply { cornerRadius = 24 * dp }
             for (r in 0 until HomeData.ROWS) {
                 val row = LinearLayout(this@HomeActivity).apply { orientation = LinearLayout.HORIZONTAL }
                 for (c in 0 until HomeData.COLS) {
-                    row.addView(cell(Slot.Page(page, r * HomeData.COLS + c), showLabel = true), LinearLayout.LayoutParams(0, -1, 1f))
+                    row.addView(cell(Slot.Page(page - 1, r * HomeData.COLS + c), showLabel = true), LinearLayout.LayoutParams(0, -1, 1f))
                 }
                 col.addView(row, LinearLayout.LayoutParams(-1, 0, 1f))
             }
@@ -514,6 +589,7 @@ class HomeActivity : AppCompatActivity() {
         drawerList = RecyclerView(this).apply {
             layoutManager = GridLayoutManager(this@HomeActivity, HomeData.COLS)
             adapter = DrawerAdapter()
+            itemAnimator = null
             clipToPadding = false
             setPadding(px(8), px(4), px(8), px(24))
         }
@@ -522,29 +598,27 @@ class HomeActivity : AppCompatActivity() {
         root.addView(drawer, FrameLayout.LayoutParams(-1, -1))
     }
 
-    private fun filterDrawer(q: String) {
+    private fun filterDrawer(q: String, notify: Boolean = true) {
         val s = q.trim().lowercase()
         drawerItems.clear()
         drawerItems.addAll(if (s.isEmpty()) sorted else sorted.filter { it.label.lowercase().contains(s) || it.component.packageName.contains(s) })
-        drawerList.adapter?.notifyDataSetChanged()
+        if (notify) drawerList.adapter?.notifyDataSetChanged()
     }
 
     private fun openDrawer() {
-        if (drawer.visibility == View.VISIBLE || !loaded) return
+        if (drawer.visibility == View.VISIBLE) return
+        if (!loaded) { waitingForDrawer = true; return }
         drawer.visibility = View.VISIBLE
         drawer.bringToFront()
-        drawer.translationY = root.height * 0.15f
-        drawer.alpha = 0f
-        drawer.animate().translationY(0f).alpha(1f).setDuration(180).start()
+        drawer.animate().cancel()
         drawerList.scrollToPosition(0)
     }
 
     private fun closeDrawer() {
         if (drawer.visibility != View.VISIBLE) return
         hideKeyboard()
-        search.setText("")
-        drawer.animate().translationY(root.height * 0.15f).alpha(0f).setDuration(150)
-            .withEndAction { drawer.visibility = View.GONE }.start()
+        drawer.visibility = View.GONE
+        if (!search.text.isNullOrEmpty()) search.setText("")
     }
 
     private fun hideKeyboard() {
@@ -582,7 +656,7 @@ class HomeActivity : AppCompatActivity() {
         // a spare empty page at the end, so an icon can be moved to a new page
         if (data.pages.last().any { it != null }) {
             data.pages.add(arrayOfNulls(HomeData.CELLS))
-            pager.adapter?.notifyItemInserted(data.pages.size - 1)
+            pager.adapter?.notifyItemInserted(data.pages.size)
         }
         dropBar.visibility = View.VISIBLE
         previewCard.visibility = View.GONE
@@ -597,7 +671,7 @@ class HomeActivity : AppCompatActivity() {
         dropBar.visibility = View.GONE
         if (preview) previewCard.visibility = View.VISIBLE
         data.trimEmptyPages()
-        if (currentPage >= data.pages.size) currentPage = data.pages.size - 1
+        currentPage = currentPage.coerceAtMost(data.pages.size)
         HomeStore.save(this, data)
         refreshAll()
     }
@@ -642,7 +716,7 @@ class HomeActivity : AppCompatActivity() {
                 DragEvent.ACTION_DRAG_ENTERED -> {
                     flip = object : Runnable {
                         override fun run() {
-                            val next = (currentPage + dir).coerceIn(0, data.pages.size - 1)
+                            val next = (currentPage + dir).coerceIn(0, data.pages.size)
                             if (next != currentPage) {
                                 currentPage = next
                                 pager.smoothScrollToPosition(next)
@@ -850,21 +924,61 @@ object HomeApps {
     }
 }
 
-/** themed icons, made once per theme and kept in memory */
+/** Render on demand off the UI thread and cancel work for detached pages. */
 object Icons {
-    private val cache = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
-        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    private const val LIMIT = 6 * 1024 * 1024
+    private val cache = object : LruCache<String, Bitmap>(LIMIT) {
+        override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount
+    }
+    private val main = Handler(Looper.getMainLooper())
+    private val render = Executors.newSingleThreadExecutor { task ->
+        Thread({
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+            task.run()
+        }, "HomeIcons")
     }
 
-    fun clear() = cache.evictAll()
+    fun invalidate(pkgs: Set<String>) {
+        render.execute {
+            cache.snapshot().keys.filter { it.substringBefore('/') in pkgs }.forEach { cache.remove(it) }
+        }
+    }
 
-    fun get(c: Context, t: AppTheme, a: HomeApp): Bitmap? {
-        val k = t.id + "|" + Prefs.iconStyle(c) + "|" + t.icons.size + "|" + a.key
-        cache.get(k)?.let { return it }
-        return try {
-            val icon = c.packageManager.getActivityIcon(a.component)
-            IconMaker.make(c, t, icon, a.component.packageName).also { cache.put(k, it) }
-        } catch (_: Exception) { null }
+    fun trim() = cache.trimToSize(LIMIT / 3)
+
+    fun bind(view: ImageView, theme: AppTheme, app: HomeApp, style: String) {
+        val key = app.key + "|" + theme.id + "|" + style + "|" + theme.iconPlate + "|" +
+            theme.icons[app.component.packageName]
+        val context = view.context.applicationContext
+        cache.get(key)?.let { view.setImageBitmap(it); return }
+        val listener = object : View.OnAttachStateChangeListener {
+            private var task: java.util.concurrent.Future<*>? = null
+            override fun onViewDetachedFromWindow(v: View) {
+                task?.cancel(false)
+                task = null
+                v.tag = null
+            }
+            override fun onViewAttachedToWindow(v: View) {
+                val token = Any()
+                v.tag = token
+                task = render.submit {
+                    val bitmap = cache.get(key) ?: runCatching {
+                        val raw = context.packageManager.getActivityIcon(app.component)
+                        IconMaker.make(context, theme, raw, app.component.packageName, style)
+                            .also { cache.put(key, it) }
+                    }.getOrNull()
+                    main.post {
+                        if (view.tag === token && view.isAttachedToWindow) {
+                            if (bitmap != null) view.setImageBitmap(bitmap)
+                            else view.setImageResource(android.R.drawable.sym_def_app_icon)
+                            view.removeOnAttachStateChangeListener(this)
+                        }
+                    }
+                }
+            }
+        }
+        view.addOnAttachStateChangeListener(listener)
+        if (view.isAttachedToWindow) listener.onViewAttachedToWindow(view)
     }
 }
 

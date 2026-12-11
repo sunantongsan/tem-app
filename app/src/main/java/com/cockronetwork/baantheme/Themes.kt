@@ -203,7 +203,7 @@ object Prefs {
     fun setShortcutPermissionSeen(c: Context) = sp(c).edit().putBoolean("perm_seen", true).apply()
 
     /** how app icons are drawn: "tint" = the app's symbol in the theme colour (like big theme apps), "frame" = the app's own icon on the theme frame */
-    fun iconStyle(c: Context): String = sp(c).getString("icon_style", "tint") ?: "tint"
+    fun iconStyle(c: Context): String = sp(c).getString("icon_style", "frame") ?: "frame"
     fun setIconStyle(c: Context, v: String) = sp(c).edit().putString("icon_style", v).apply()
 
     fun backupAsked(c: Context) = sp(c).getBoolean("backup_asked", false)

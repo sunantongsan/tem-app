@@ -87,26 +87,30 @@ class ThemeActivity : AppCompatActivity() {
             .show()
     }
 
+    private var previewDock: Array<String?>? = null
+    private var request = 0
     private fun showIconPreview() {
         val row = findViewById<LinearLayout>(R.id.pv_icons)
-        row.removeAllViews()
-        val apps = AppList.sample(this, 4)
-        val size = (resources.displayMetrics.density * 48).toInt()
-        apps.forEach { app ->
-            val col = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = android.view.Gravity.CENTER_HORIZONTAL
+        row.background = ThemeClock.dock(this, theme)
+        val id = ++request
+        val app = applicationContext
+        val style = Prefs.iconStyle(this)
+        io.execute {
+            val dock = previewDock ?: runCatching {
+                if (HomeStore.exists(app)) HomeStore.load(app).dock
+                else HomeStore.firstLayout(app, HomeApps.load(app)).dock
+            }.getOrNull()?.also { previewDock = it } ?: return@execute
+            main.post {
+                if (isDestroyed || isFinishing || id != request) return@post
+                row.removeAllViews()
+                dock.forEach { key ->
+                    val iv = ImageView(this)
+                    key?.let { android.content.ComponentName.unflattenFromString(it) }?.let {
+                        Icons.bind(iv, theme, HomeApp("", it), style)
+                    }
+                    row.addView(iv, LinearLayout.LayoutParams(0, -1, 1f))
+                }
             }
-            val iv = ImageView(this).apply { setImageBitmap(IconMaker.make(this@ThemeActivity, theme, app.icon, app.component.packageName)) }
-            col.addView(iv, LinearLayout.LayoutParams(size, size))
-            val tv = TextView(this).apply {
-                text = app.label; textSize = 10f; maxLines = 1
-                setTextColor(android.graphics.Color.WHITE)
-                setShadowLayer(4f, 0f, 1f, android.graphics.Color.BLACK)
-                gravity = android.view.Gravity.CENTER
-            }
-            col.addView(tv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            row.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
     }
 

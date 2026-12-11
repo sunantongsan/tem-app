@@ -85,7 +85,7 @@
     <string name="icon_disabled_msg">ไอคอนธีมนี้ถูกปิดแล้ว กดค้างแล้วลบได้เลย</string>
     <string name="app_missing">ไม่พบแอปนี้ในเครื่องแล้ว</string>
     <string name="about">เกี่ยวกับบ้านธีม</string>
-    <string name="about_sub">เวอร์ชัน 1.12.0 · Cockro Network</string>
+    <string name="about_sub">เวอร์ชัน 1.13.0 · Cockro Network</string>
     <string name="check_new">ตรวจหาธีมใหม่</string>
     <string name="check_new_sub">โหลดธีมและภาพใหม่ล่าสุด ไม่ต้องอัปเดตแอป</string>
     <string name="checking">กำลังตรวจหาธีมใหม่…</string>
@@ -144,7 +144,7 @@
     <string name="choice_wall">เปลี่ยนแค่ภาพพื้นหลัง</string>
     <string name="choice_wall_sub">ตั้งภาพหน้าจอหลักทันที คงไอคอนและวิดเจ็ตเดิมไว้</string>
     <string name="choice_full">เปลี่ยนทั้งหมด</string>
-    <string name="choice_full_sub">ใช้บ้านธีมเป็นหน้าจอหลัก พร้อมภาพ ไอคอน สี นาฬิกาและวันที่ ให้ยืนยันกับ Android ครั้งแรก</string>
+    <string name="choice_full_sub">ใช้บ้านธีมเป็นหน้าจอหลัก ปัดซ้ายดูหน้าแอป ปัดขึ้นดูแอปทั้งหมด ยืนยันกับ Android ครั้งแรก</string>
     <string name="choice_undo">ไม่เปลี่ยนหน้าจอล็อก • สำรองรูปเดิมได้ในเมนูตั้งค่าก่อนเปลี่ยนธีม</string>
     <string name="restore_msg_home">และพาไปเลือกหน้าจอหลักเดิมของมือถือ ไอคอนจะกลับเป็นแบบเดิมทั้งหมด</string>
     <string name="restore_after_home">ขั้นสุดท้าย: กดปุ่มด้านล่าง แล้วเลือกหน้าจอหลักเดิมของมือถือ (ไม่ใช่ "บ้านธีม")</string>
@@ -161,4 +161,5 @@
     <string name="quick_backup">เลือกรูปเก็บไว้สำหรับกลับเป็นธีมเดิม</string>
     <string name="quick_saved">เก็บรูปเดิมไว้แล้ว</string>
     <string name="quick_save_failed">เก็บรูปไม่สำเร็จ ลองเลือกรูปอีกครั้ง</string>
+    <string name="home_apps_button">แอปทั้งหมด</string>
 </resources>

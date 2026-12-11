@@ -12,31 +12,40 @@ import androidx.core.content.res.ResourcesCompat
 object ThemeClock {
     fun create(c: Context, theme: AppTheme): LinearLayout {
         val density = c.resources.displayMetrics.density
-        fun dp(n: Int) = (n * density + 0.5f).toInt()
-        val face = ResourcesCompat.getFont(c, theme.font)
+        val face = ResourcesCompat.getFont(c, R.font.kanit_medium)
+        val ink = when (theme.id) {
+            "novaduck3d" -> 0xFF492403.toInt()
+            "flowers" -> 0xFF602545.toInt()
+            "talay", "duck" -> 0xFF002E48.toInt()
+            "doi", "malai" -> 0xFF33233B.toInt()
+            else -> Color.WHITE
+        }
         fun label(format: String, size: Int) = TextClock(c).apply {
             format12Hour = if (format == "HH:mm") "h:mm a" else format
             format24Hour = format
             typeface = face
-            setTextColor(theme.panelInk)
+            setTextColor(ink)
+            setShadowLayer(4 * density, 0f, density, if (ink == Color.WHITE) 0xCC000000.toInt() else 0x99FFFFFF.toInt())
             gravity = Gravity.CENTER
             maxLines = 1
             includeFontPadding = false
             setAutoSizeTextTypeUniformWithConfiguration(11, size, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
         }
         return LinearLayout(c).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(8), dp(3), dp(8), dp(3))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(23).toFloat()
-                setColor(Color.argb(225, Color.red(theme.panel), Color.green(theme.panel), Color.blue(theme.panel)))
-                setStroke(dp(1), Color.argb(90, Color.red(theme.accent), Color.green(theme.accent), Color.blue(theme.accent)))
-            }
-            addView(label("HH:mm", 33), LinearLayout.LayoutParams(0, -1, 1f))
-            addView(android.view.View(c).apply { setBackgroundColor(theme.accent) },
-                LinearLayout.LayoutParams(dp(2), dp(24)))
-            addView(label("EEE d MMM", 19), LinearLayout.LayoutParams(0, -1, 1f))
+            addView(label("HH:mm", 68), LinearLayout.LayoutParams(-1, 0, 2.7f))
+            addView(label("EEEE  d MMMM", 17), LinearLayout.LayoutParams(-1, 0, 1f))
+        }
+    }
+
+    fun dock(c: Context, theme: AppTheme): GradientDrawable {
+        val density = c.resources.displayMetrics.density
+        val base = theme.panel and 0x00ffffff
+        return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(base or 0x88000000.toInt(), base or 0xC0000000.toInt())).apply {
+            cornerRadius = 29 * density
+            setStroke(maxOf(1, density.toInt()), 0x60FFFFFF)
         }
     }
 }

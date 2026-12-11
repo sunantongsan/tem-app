@@ -13,7 +13,7 @@ import kotlin.math.roundToInt
 /** Use the same artwork for previews, new shortcuts and existing pinned shortcuts. */
 object IconMaker {
     const val SIZE = 192
-    private val plates = LruCache<String, Bitmap>(8)
+    private val plates = LruCache<String, Bitmap>(3)
     private val platePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val bounds = Rect(0, 0, SIZE, SIZE)
 
@@ -81,13 +81,13 @@ object IconMaker {
             return out
         }
         val key = theme.id + "|" + theme.iconPlate
-        val plate = plates.get(key) ?: (theme.iconPlate.bitmap(context, SIZE * 2) ?: Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888))
+        val plate = plates.get(key) ?: (theme.iconPlate.bitmap(context, SIZE) ?: Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888))
             .also { plates.put(key, it) }
         val result = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(result)
         canvas.drawBitmap(plate, null, bounds, platePaint)
 
-        val mark = marks[packageName]?.let { context.getDrawable(it)?.mutate() }
+        val mark = marks[packageName]?.takeIf { style == "tint" }?.let { context.getDrawable(it)?.mutate() }
         mark?.setTint(theme.iconInk)
         if (mark != null || style == "tint") {
             // the app's own symbol, painted in the theme's style (every icon matches the theme)
@@ -104,7 +104,7 @@ object IconMaker {
         }
         val icon = mark ?: appIcon.constantState?.newDrawable(context.resources)?.mutate() ?: appIcon
         val previous = icon.copyBounds()
-        val longest = if (mark != null) 88 else 92
+        val longest = if (mark != null) 88 else 112
         val scale = longest.toFloat() / maxOf(icon.intrinsicWidth, icon.intrinsicHeight, 1)
         val width = if (icon.intrinsicWidth > 0) (icon.intrinsicWidth * scale).roundToInt() else longest
         val height = if (icon.intrinsicHeight > 0) (icon.intrinsicHeight * scale).roundToInt() else longest
@@ -125,7 +125,7 @@ object IconMaker {
  */
 object Glyph {
     private const val S = 192
-    private val cache = LruCache<String, Bitmap>(120)
+    private val cache = LruCache<String, Bitmap>(16)
 
     fun of(c: Context, icon: Drawable, key: String): Bitmap? {
         if (key.isNotEmpty()) cache.get(key)?.let { return it }
