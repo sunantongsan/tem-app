@@ -94,7 +94,26 @@
       "iconInk": "#4A2A12",
       "name": "ทุ่งนาไทย",
       "font": "itim"
+    },
+    {
+      "id": "talay",
+      "images": {
+        "wall": "talay/wall_20261211050402.webp",
+        "thumb": "talay/thumb_20261211050402.webp",
+        "banner": "talay/banner_20261211050402.webp",
+        "almanac": "talay/almanac_20261211050402.webp",
+        "vignette": "talay/vignette_20261211050402.webp",
+        "scene": "talay/scene_20261211050402.webp",
+        "plate": "talay/plate_20261211050402.webp"
+      },
+      "ink": "#2B1A10",
+      "calendarInk": "#2B1A10",
+      "panel": "#263737",
+      "accent": "#3496F2",
+      "iconInk": "#FFFFFF",
+      "name": "ทะเลอันดามัน",
+      "font": "mitr"
     }
   ],
-  "updated": "20261211050311"
+  "updated": "20261211050402"
 }
