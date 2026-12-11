@@ -306,11 +306,11 @@ private fun MainActivity.askHome(isHome: Boolean) {
 }
 
 /** Bind a single catalog snapshot even if a background update arrives mid-scroll. */
-private class ThemeAdapter(
-    private var items: List<AppTheme>,
-    private var current: String?,
-    private var style: String,
-    private val large: Boolean,
+class ThemeAdapter(
+    private var items: List<AppTheme> = Themes.gallery,
+    private var current: String? = null,
+    private var style: String = "",
+    private val large: Boolean = true,
     private val onPick: (AppTheme) -> Unit
 ) : RecyclerView.Adapter<ThemeAdapter.VH>() {
     class VH(v: View) : RecyclerView.ViewHolder(v) {
@@ -345,6 +345,8 @@ private class ThemeAdapter(
         val v = LayoutInflater.from(parent.context).inflate(R.layout.item_theme, parent, false)
         val h = VH(v)
         if (large) {
+            val width = parent.measuredWidth - parent.paddingLeft - parent.paddingRight
+            if (width > 0) h.frame.layoutParams.height = (width * 0.75f).toInt()
             h.name.textSize = 18f
             v.findViewById<View>(R.id.gallery_shade).layoutParams.height =
                 (v.resources.displayMetrics.density * 98).toInt()
