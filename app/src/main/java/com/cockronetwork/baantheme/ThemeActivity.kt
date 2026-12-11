@@ -52,7 +52,12 @@ class ThemeActivity : AppCompatActivity() {
         Ads.banner(this, findViewById(R.id.ad_banner))
 
         findViewById<android.view.View>(R.id.btn_apply).setOnClickListener {
-            startActivity(Intent(this, ThemeSetupActivity::class.java).putExtra(EXTRA_THEME, theme.id))
+            // let the user choose: only the wallpaper (phone stays exactly the same) or everything
+            ApplyChoice.ask(this) { full ->
+                startActivity(Intent(this, ThemeSetupActivity::class.java)
+                    .putExtra(EXTRA_THEME, theme.id)
+                    .putExtra(ThemeSetupActivity.EXTRA_FULL, full))
+            }
         }
         findViewById<android.view.View>(R.id.btn_wall).setOnClickListener {
             Wallpapers.askWhere(this) { Wallpapers.apply(this, theme, it) }

@@ -111,4 +111,20 @@ class ScreensTest {
             }
         }
     }
+
+    @Test
+    fun applyChoice() {
+        val a = Robolectric.buildActivity(ThemeActivity::class.java,
+            Intent().putExtra(ThemeActivity.EXTRA_THEME, "duck")).setup().get()
+        ApplyChoice.ask(a) {}
+        ShadowLooper.idleMainLooper()
+        val d = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        val v = d.window!!.decorView
+        v.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        v.layout(0, 0, v.measuredWidth, v.measuredHeight)
+        val b = android.graphics.Bitmap.createBitmap(v.measuredWidth, v.measuredHeight, android.graphics.Bitmap.Config.ARGB_8888)
+        b.eraseColor(0xFF888888.toInt()); v.draw(android.graphics.Canvas(b))
+        java.io.File("build/screens").mkdirs()
+        java.io.File("build/screens/apply_choice.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
 }

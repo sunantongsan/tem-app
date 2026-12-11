@@ -17,6 +17,12 @@ import java.util.concurrent.Executors
 
 /** "ใช้ธีมนี้": 1 wallpaper → 2 icons → 3 widgets, like the big theme apps. */
 class ThemeSetupActivity : AppCompatActivity() {
+    companion object {
+        /** true = "เปลี่ยนทั้งหมด" (icons + colours + wallpaper), false = only the wallpaper */
+        const val EXTRA_FULL = "full"
+    }
+    private var full = false
+
     private lateinit var theme: AppTheme
     private val done = BooleanArray(3)
     private val io = Executors.newSingleThreadExecutor()
@@ -36,6 +42,7 @@ class ThemeSetupActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_setup)
         theme = Themes.byId(intent.getStringExtra(ThemeActivity.EXTRA_THEME))
+        full = intent.getBooleanExtra(EXTRA_FULL, false)
         findViewById<View>(R.id.back).setOnClickListener { finish() }
         findViewById<TextView>(R.id.title).apply {
             text = getString(R.string.setup_title, theme.name)
@@ -48,12 +55,17 @@ class ThemeSetupActivity : AppCompatActivity() {
         bindStep(R.id.step2, 2, R.string.step_home, R.string.step_home_desc, R.string.step_home_btn) {
             HomeSafety.openPreview(this)
         }
-        bindStep(R.id.step3, 3, R.string.step_widgets, R.string.step_widgets_desc, R.string.add_widget) { askWidget() }
+        bindStep(R.id.step3, if (full) 3 else 2, R.string.step_widgets, R.string.step_widgets_desc, R.string.add_widget) { askWidget() }
+        if (!full) {
+            // "แค่ภาพพื้นหลัง": the phone's own home screen stays exactly as it is
+            findViewById<View>(R.id.step2).visibility = View.GONE
+            done[1] = true
+        }
         findViewById<View>(R.id.btn_finish).setOnClickListener {
             // not using the full-screen look yet: show it once or twice (like other theme apps do)
-            val offer = !HomeSafety.isDefaultHome(this) && HomeSafety.autoAsks(this) < 2
+            val offer = full && !HomeSafety.isDefaultHome(this)
             val next = {
-                if (offer) { HomeSafety.countAutoAsk(this); HomeSafety.openPreview(this) }
+                if (offer) HomeSafety.openPreview(this)
                 finish()
             }
             // full-screen ad once the theme is set up (inside the app only)

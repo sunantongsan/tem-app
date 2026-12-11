@@ -76,7 +76,7 @@
     <string name="backup_msg">ถ้าอยากกลับเป็นแบบเดิมทีหลัง ให้เลือกรูปวอลเปเปอร์เดิมของคุณจากแกลเลอรีเก็บไว้ (Android ไม่ให้แอปอ่านวอลเปเปอร์ปัจจุบันเอง)</string>
     <string name="backup_pick">เลือกรูปเดิม</string>
     <string name="restore_title">กลับเป็นธีมเดิม</string>
-    <string name="restore_row_sub">คืนวอลเปเปอร์เดิม</string>
+    <string name="restore_row_sub">คืนวอลเปเปอร์ ไอคอน และหน้าจอหลักเดิมของมือถือ</string>
     <string name="restore_msg_backup">จะตั้งวอลเปเปอร์กลับเป็นรูปเดิมที่คุณเก็บไว้ และปิดไอคอนธีมที่เคยวางไว้ (ถ้ามี)</string>
     <string name="restore_msg_default">จะตั้งวอลเปเปอร์กลับเป็นค่าเริ่มต้นของมือถือ (ไม่ได้เก็บรูปเดิมไว้) และปิดไอคอนธีมที่เคยวางไว้ (ถ้ามี)</string>
     <string name="restore_go">กลับเป็นแบบเดิม</string>
@@ -122,7 +122,7 @@
     <string name="home_intro_go">ถัดไป</string>
     <string name="home_off_msg">กดถัดไป แล้วเลือกหน้าจอหลักเดิมของมือถือ</string>
     <string name="home_try_title">แต่งทั้งหน้าจอแบบนี้เลยไหม?</string>
-    <string name="home_try_sub">ไอคอนทุกแอปเปลี่ยนตามธีม · ปัดขึ้นดูแอปทั้งหมด</string>
+    <string name="home_try_sub">ไอคอนทุกแอปเปลี่ยนตามธีม ใช้งานเหมือนเดิม\nเปลี่ยนกลับได้ทุกเมื่อ: กดค้างที่ว่าง › กลับไปใช้หน้าจอหลักเดิม</string>
     <string name="home_try_go">ใช้เลย</string>
     <string name="home_try_later">ไว้ก่อน</string>
     <string name="home_pick_hint">เลือก "บ้านธีม" เป็นหน้าจอหลัก แล้วกดปุ่มโฮม</string>
@@ -140,4 +140,13 @@
     <string name="home_menu_apps">▦ แอปทั้งหมด</string>
     <string name="home_menu_other">↩ กลับไปใช้หน้าจอหลักเดิม</string>
     <string name="home_safe_mode">หน้าจอหลักบ้านธีมมีปัญหา เลยเปิดหน้าจอหลักเดิมให้ก่อน</string>
+    <string name="choice_title">อยากเปลี่ยนแค่ไหน?</string>
+    <string name="choice_wall">เปลี่ยนแค่ภาพพื้นหลัง</string>
+    <string name="choice_wall_sub">หน้าจอและวิธีใช้เหมือนเดิมทุกอย่าง เพิ่มวิดเจ็ตได้</string>
+    <string name="choice_full">เปลี่ยนทั้งหมด</string>
+    <string name="choice_full_sub">ไอคอนทุกแอป สี และภาพพื้นหลัง ตามธีม วิธีใช้ยังเหมือนเดิม</string>
+    <string name="choice_undo">เปลี่ยนใจได้ทุกเมื่อ: ตั้งค่า › กลับเป็นธีมเดิม</string>
+    <string name="restore_msg_home">และพาไปเลือกหน้าจอหลักเดิมของมือถือ ไอคอนจะกลับเป็นแบบเดิมทั้งหมด</string>
+    <string name="restore_after_home">ขั้นสุดท้าย: กดปุ่มด้านล่าง แล้วเลือกหน้าจอหลักเดิมของมือถือ (ไม่ใช่ "บ้านธีม")</string>
+    <string name="restore_pick_home">เลือกหน้าจอหลักเดิม</string>
 </resources>

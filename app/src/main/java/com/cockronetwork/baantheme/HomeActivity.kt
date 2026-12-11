@@ -646,6 +646,8 @@ class HomeActivity : AppCompatActivity() {
             override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
                 if (dragging || abs(vy) < 600 * dp || abs(vy) < abs(vx) * 1.4f) return false
                 if (vy < 0 && drawer.visibility != View.VISIBLE) { openDrawer(); return true }
+                // swipe down on the home screen: the notification panel, like the phone's own home screen
+                if (vy > 0 && drawer.visibility != View.VISIBLE) { expandNotifications(); return true }
                 if (vy > 0 && drawer.visibility == View.VISIBLE && !drawerList.canScrollVertically(-1)) { closeDrawer(); return true }
                 return false
             }
@@ -655,6 +657,14 @@ class HomeActivity : AppCompatActivity() {
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (::drawer.isInitialized) gestures.onTouchEvent(ev)
         return super.dispatchTouchEvent(ev)
+    }
+
+    @android.annotation.SuppressLint("WrongConstant")
+    private fun expandNotifications() {
+        try {
+            val sb = getSystemService("statusbar") ?: return
+            sb.javaClass.getMethod("expandNotificationsPanel").invoke(sb)
+        } catch (_: Throwable) {}
     }
 
     private fun homeMenu() {
@@ -794,9 +804,16 @@ object HomeStore {
         for (i in dock.indices) if (dock[i] == null && rest.hasNext()) dock[i] = rest.next()
         val inDock = dock.filterNotNull().toSet()
         val page = arrayOfNulls<String>(HomeData.CELLS)
-        (fav + apps).map { it.key }.distinct().filter { it !in inDock }.take(HomeData.CELLS - HomeData.COLS)
-            .forEachIndexed { i, k -> page[HomeData.COLS + i] = k } // leave the top row free
-        return HomeData(mutableListOf(page), dock)
+        val order = (fav + apps).map { it.key }.distinct().filter { it !in inDock }
+        order.take(HomeData.CELLS - HomeData.COLS)
+            .forEachIndexed { i, k -> page[HomeData.COLS + i] = k } // leave the top row free (for widgets)
+        val d = HomeData(mutableListOf(page), dock)
+        // like the phone's own home screen: Xiaomi / Oppo / Vivo / realme put every app on the home pages
+        // (Samsung keeps most apps in the app drawer)
+        if (!android.os.Build.MANUFACTURER.equals("samsung", ignoreCase = true)) {
+            order.drop(HomeData.CELLS - HomeData.COLS).forEach { d.addToFirstFree(it) }
+        }
+        return d
     }
 }
 
