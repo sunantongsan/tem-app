@@ -75,7 +75,26 @@
       "iconInk": "#F6D27A",
       "name": "วัดยามเช้า",
       "font": "charm_bold"
+    },
+    {
+      "id": "thungna",
+      "images": {
+        "wall": "thungna/wall_20261211050311.webp",
+        "thumb": "thungna/thumb_20261211050311.webp",
+        "banner": "thungna/banner_20261211050311.webp",
+        "almanac": "thungna/almanac_20261211050311.webp",
+        "vignette": "thungna/vignette_20261211050311.webp",
+        "scene": "thungna/scene_20261211050311.webp",
+        "plate": "thungna/plate_20261211050311.webp"
+      },
+      "ink": "#FFFFFF",
+      "calendarInk": "#FFFFFF",
+      "panel": "#30311F",
+      "accent": "#BFA91A",
+      "iconInk": "#4A2A12",
+      "name": "ทุ่งนาไทย",
+      "font": "itim"
     }
   ],
-  "updated": "20261211050117"
+  "updated": "20261211050311"
 }
