@@ -68,6 +68,11 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var search: EditText
     private lateinit var leftEdge: View
     private lateinit var rightEdge: View
+    private lateinit var previewCard: LinearLayout
+
+    /** opened from the app while Baan Theme is not the phone's home screen yet: "try it, then ใช้เลย" */
+    private var preview = false
+    private var roleAskedAt = 0L
 
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -117,6 +122,8 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        preview = !HomeSafety.isDefaultHome(this)
+        previewCard.visibility = if (preview && !dragging) View.VISIBLE else View.GONE
         // the theme may have been changed in the app
         val t = Themes.byId(Prefs.currentTheme(this))
         if (t != theme) {
@@ -136,7 +143,82 @@ class HomeActivity : AppCompatActivity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (drawer.visibility == View.VISIBLE) closeDrawer()
-        // a home screen has nowhere to go back to
+        else if (preview) finish()
+        // a real home screen has nowhere to go back to
+    }
+
+    // ------------------------------------------------------------------ "ใช้เลย"
+    private fun buildPreviewCard() {
+        previewCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(px(20), px(18), px(20), px(16))
+            background = GradientDrawable().apply { cornerRadius = 26 * dp; setColor(Color.WHITE) }
+            elevation = 12 * dp
+            isClickable = true
+            visibility = View.GONE
+        }
+        previewCard.addView(TextView(this).apply {
+            setText(R.string.home_try_title)
+            textSize = 19f
+            setTextColor(0xFF1E1633.toInt())
+            typeface = ResourcesCompat.getFont(this@HomeActivity, R.font.kanit_medium)
+            gravity = Gravity.CENTER
+        })
+        previewCard.addView(TextView(this).apply {
+            setText(R.string.home_try_sub)
+            textSize = 14f
+            setTextColor(0xFF6B6385.toInt())
+            gravity = Gravity.CENTER
+            setPadding(0, px(4), 0, px(12))
+        })
+        previewCard.addView(com.google.android.material.button.MaterialButton(this).apply {
+            setText(R.string.home_try_go)
+            textSize = 17f
+            cornerRadius = px(24)
+            setOnClickListener { makeDefault() }
+        }, LinearLayout.LayoutParams(-1, px(54)))
+        previewCard.addView(com.google.android.material.button.MaterialButton(this, null,
+            com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            setText(R.string.home_try_later)
+            setOnClickListener { finish() }
+        }, LinearLayout.LayoutParams(-1, -2))
+        root.addView(previewCard, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(px(14), 0, px(14), px(14)) })
+    }
+
+    /** Android 10+: one small system question. Older phones / some Xiaomi: the phone's setting. */
+    private fun makeDefault() {
+        val rm = if (android.os.Build.VERSION.SDK_INT >= 29) getSystemService(android.app.role.RoleManager::class.java) else null
+        if (rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)) {
+            try {
+                roleAskedAt = System.currentTimeMillis()
+                @Suppress("DEPRECATION")
+                startActivityForResult(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME), REQ_ROLE)
+                return
+            } catch (_: Exception) {}
+        }
+        viaSettings()
+    }
+
+    private fun viaSettings() {
+        Toast.makeText(this, R.string.home_pick_hint, Toast.LENGTH_LONG).show()
+        HomeSafety.chooseHome(this)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_ROLE) return
+        when {
+            HomeSafety.isDefaultHome(this) -> {
+                preview = false
+                previewCard.visibility = View.GONE
+                Toast.makeText(this, R.string.home_done, Toast.LENGTH_LONG).show()
+            }
+            // came back at once without showing anything (some Xiaomi phones): use the setting instead
+            System.currentTimeMillis() - roleAskedAt < 700 -> viaSettings()
+        }
     }
 
     // ------------------------------------------------------------------ apps
@@ -242,6 +324,7 @@ class HomeActivity : AppCompatActivity() {
         root.addView(rightEdge, FrameLayout.LayoutParams(px(22), -1, Gravity.END))
 
         buildDrawer()
+        buildPreviewCard()
 
         // keep content clear of the status bar / navigation bar
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
@@ -425,6 +508,7 @@ class HomeActivity : AppCompatActivity() {
     private fun openDrawer() {
         if (drawer.visibility == View.VISIBLE || !loaded) return
         drawer.visibility = View.VISIBLE
+        drawer.bringToFront()
         drawer.translationY = root.height * 0.15f
         drawer.alpha = 0f
         drawer.animate().translationY(0f).alpha(1f).setDuration(180).start()
@@ -477,6 +561,7 @@ class HomeActivity : AppCompatActivity() {
             pager.adapter?.notifyItemInserted(data.pages.size - 1)
         }
         dropBar.visibility = View.VISIBLE
+        previewCard.visibility = View.GONE
         (dropBar.getChildAt(0) as TextView).visibility = if (info.from != null) View.VISIBLE else View.GONE
         @Suppress("DEPRECATION")
         v.startDragAndDrop(ClipData.newPlainText("app", info.key), View.DragShadowBuilder(v), info, 0)
@@ -486,6 +571,7 @@ class HomeActivity : AppCompatActivity() {
         if (!dragging) return
         dragging = false
         dropBar.visibility = View.GONE
+        if (preview) previewCard.visibility = View.VISIBLE
         data.trimEmptyPages()
         if (currentPage >= data.pages.size) currentPage = data.pages.size - 1
         HomeStore.save(this, data)
@@ -586,6 +672,8 @@ class HomeActivity : AppCompatActivity() {
             .show()
     }
 }
+
+private const val REQ_ROLE = 7303
 
 // ====================================================================== data
 
@@ -780,6 +868,14 @@ object HomeSafety {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } else chooseHome(c)
         } catch (_: Exception) { chooseHome(c) }
+    }
+
+    fun autoAsks(c: Context) = sp(c).getInt("auto_asks", 0)
+    fun countAutoAsk(c: Context) = sp(c).edit().putInt("auto_asks", autoAsks(c) + 1).apply()
+
+    /** show the home screen with the "ใช้เลย" card */
+    fun openPreview(c: Context) {
+        try { c.startActivity(Intent(c, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
     }
 
     /** the phone's "default home app" setting */

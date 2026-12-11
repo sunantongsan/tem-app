@@ -47,7 +47,7 @@
     <string name="finish">เสร็จสิ้น</string>
     <string name="setup_all_done">เรียบร้อย ไปดูหน้าจอหลักเลย 🎉</string>
     <string name="setup_title">ใช้ธีม %1$s</string>
-    <string name="setup_sub">ทำ 2 ขั้นนี้ หน้าจอจะเปลี่ยนเป็นธีมนี้</string>
+    <string name="setup_sub">ทำ 3 ขั้นนี้ หน้าจอจะเปลี่ยนเป็นธีมนี้</string>
     <string name="step_wall">วอลเปเปอร์</string>
     <string name="step_wall_desc">ตั้งภาพพื้นหลังของธีม</string>
     <string name="step_icons">ไอคอน</string>
@@ -85,7 +85,7 @@
     <string name="icon_disabled_msg">ไอคอนธีมนี้ถูกปิดแล้ว กดค้างแล้วลบได้เลย</string>
     <string name="app_missing">ไม่พบแอปนี้ในเครื่องแล้ว</string>
     <string name="about">เกี่ยวกับบ้านธีม</string>
-    <string name="about_sub">เวอร์ชัน 1.9.0 · Cockro Network</string>
+    <string name="about_sub">เวอร์ชัน 1.9.1 · Cockro Network</string>
     <string name="check_new">ตรวจหาธีมใหม่</string>
     <string name="check_new_sub">โหลดธีมและภาพใหม่ล่าสุด ไม่ต้องอัปเดตแอป</string>
     <string name="checking">กำลังตรวจหาธีมใหม่…</string>
@@ -121,6 +121,15 @@
 กดถัดไป แล้วเลือก "บ้านธีม"</string>
     <string name="home_intro_go">ถัดไป</string>
     <string name="home_off_msg">กดถัดไป แล้วเลือกหน้าจอหลักเดิมของมือถือ</string>
+    <string name="home_try_title">แต่งทั้งหน้าจอแบบนี้เลยไหม?</string>
+    <string name="home_try_sub">ไอคอนทุกแอปเปลี่ยนตามธีม · ปัดขึ้นดูแอปทั้งหมด</string>
+    <string name="home_try_go">ใช้เลย</string>
+    <string name="home_try_later">ไว้ก่อน</string>
+    <string name="home_pick_hint">เลือก "บ้านธีม" เป็นหน้าจอหลัก แล้วกดปุ่มโฮม</string>
+    <string name="home_done">เรียบร้อย! กดปุ่มโฮมได้เลย 🎉</string>
+    <string name="step_home">แต่งทั้งหน้าจอ</string>
+    <string name="step_home_desc">ไอคอนทุกแอปเปลี่ยนตามธีม กดครั้งเดียว</string>
+    <string name="step_home_btn">ลองดู</string>
     <string name="home_search">ค้นหาแอป</string>
     <string name="home_remove">✕ เอาออกจากหน้าจอ</string>
     <string name="home_app_info">ⓘ ข้อมูลแอป</string>

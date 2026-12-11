@@ -99,6 +99,11 @@ class ScreensTest {
             // the real phone shows its wallpaper behind; draw the theme's wallpaper for the picture
             a.window.decorView.background = android.graphics.drawable.BitmapDrawable(a.resources, Themes.byId(id).wall.bitmap(a, 1200))
             snap(a, "home_$id")
+            if (id == "duck") {
+                val f = HomeActivity::class.java.getDeclaredField("previewCard").apply { isAccessible = true }
+                (f.get(a) as View).visibility = View.VISIBLE
+                snap(a, "home_try_duck")
+            }
         }
     }
 }

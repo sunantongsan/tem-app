@@ -44,20 +44,20 @@ class ThemeSetupActivity : AppCompatActivity() {
         theme.thumb.into(findViewById(R.id.thumb), 480)
 
         bindStep(R.id.step1, 1, R.string.step_wall, R.string.step_wall_desc, R.string.set_wallpaper) { startWallpaper() }
-        bindStep(R.id.step2, 2, R.string.step_icons, R.string.step_icons_desc, R.string.install_icons) {
-            icons.launch(
-                Intent(this, IconInstallActivity::class.java)
-                    .putExtra(ThemeActivity.EXTRA_THEME, theme.id)
-                    .putExtra(IconInstallActivity.EXTRA_FROM_SETUP, true) // ad comes once at the end of setup instead
-            )
+        // step 2: "แต่งทั้งหน้าจอ" — every app icon in this theme (Baan Theme as the home screen)
+        bindStep(R.id.step2, 2, R.string.step_home, R.string.step_home_desc, R.string.step_home_btn) {
+            HomeSafety.openPreview(this)
         }
-        // icons step removed: themes + widgets only
-        findViewById<View>(R.id.step2).visibility = View.GONE
-        done[1] = true
-        bindStep(R.id.step3, 2, R.string.step_widgets, R.string.step_widgets_desc, R.string.add_widget) { askWidget() }
+        bindStep(R.id.step3, 3, R.string.step_widgets, R.string.step_widgets_desc, R.string.add_widget) { askWidget() }
         findViewById<View>(R.id.btn_finish).setOnClickListener {
+            // not using the full-screen look yet: show it once or twice (like other theme apps do)
+            val offer = !HomeSafety.isDefaultHome(this) && HomeSafety.autoAsks(this) < 2
+            val next = {
+                if (offer) { HomeSafety.countAutoAsk(this); HomeSafety.openPreview(this) }
+                finish()
+            }
             // full-screen ad once the theme is set up (inside the app only)
-            if (done.any { it }) Ads.interstitial(this) { finish() } else finish()
+            if (done.any { it }) Ads.interstitial(this) { next() } else next()
         }
 
         // re-dress widgets already on the home screen in this theme
@@ -78,6 +78,11 @@ class ThemeSetupActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (HomeSafety.isDefaultHome(this) && !done[1]) markDone(1)
     }
 
     override fun onDestroy() {

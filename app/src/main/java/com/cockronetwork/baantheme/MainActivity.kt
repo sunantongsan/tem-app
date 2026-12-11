@@ -251,23 +251,13 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
-private const val REQ_HOME = 7302
-
-/** turn "แต่งทั้งหน้าจอ" on (Baan Theme becomes the home screen) or off */
+/** turn "แต่งทั้งหน้าจอ" on (show it with the "ใช้เลย" card) or off */
 private fun MainActivity.askHome(isHome: Boolean) {
-    val go = {
-        val rm = if (android.os.Build.VERSION.SDK_INT >= 29) getSystemService(android.app.role.RoleManager::class.java) else null
-        if (!isHome && rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)) {
-            try {
-                @Suppress("DEPRECATION")
-                startActivityForResult(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME), REQ_HOME)
-            } catch (_: Exception) { HomeSafety.chooseHome(this) }
-        } else HomeSafety.chooseHome(this)
-    }
+    if (!isHome) { HomeSafety.openPreview(this); return }
     MaterialAlertDialogBuilder(this)
         .setTitle(R.string.home_intro_title)
-        .setMessage(if (isHome) R.string.home_off_msg else R.string.home_intro_msg)
-        .setPositiveButton(R.string.home_intro_go) { _, _ -> go() }
+        .setMessage(R.string.home_off_msg)
+        .setPositiveButton(R.string.home_intro_go) { _, _ -> HomeSafety.chooseHome(this) }
         .setNegativeButton(android.R.string.cancel, null)
         .show()
 }
