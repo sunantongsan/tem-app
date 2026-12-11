@@ -11,11 +11,14 @@ android {
         applicationId = "com.cockronetwork.baantheme"
         minSdk = 26
         targetSdk = 35
-        versionCode = 18
-        versionName = "1.10.0"
+        versionCode = 19
+        versionName = "1.11.0"
         // AdMob App ID — ตอนนี้เป็นรหัสทดสอบของ Google, เปลี่ยนเป็นของจริงตอนขึ้น Play Store
         manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
     }
+
+    // Use the same versioned catalog offline and online, without duplicating source images.
+    sourceSets.getByName("main").assets.srcDir(rootProject.file("content"))
 
     signingConfigs {
         // the same debug key on every build (GitHub Actions makes a new one each run otherwise,

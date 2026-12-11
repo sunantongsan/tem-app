@@ -83,13 +83,51 @@ object ContentPatch {
 
     private fun dir(c: Context) = File(c.filesDir, "content").apply { mkdirs() }
 
-    /** themes already downloaded earlier (no internet needed) */
+    private var bundledPaths: Set<String> = emptySet()
+    private var bundledThemes: List<AppTheme> = emptyList()
+    private var bundledRevision = ""
+
+    // Read only the catalog at launch. Decode actual artwork on demand from the APK.
     fun loadSaved(c: Context) {
-        val f = File(dir(c), MANIFEST)
-        if (!f.exists()) return
         try {
-            Themes.patch = parse(c, JSONObject(f.readText()), requireFiles = true)
-        } catch (_: Exception) {}
+            val catalog = JSONObject(c.assets.open(MANIFEST).bufferedReader().use { it.readText() })
+            val rows = catalog.getJSONArray("themes")
+            val paths = mutableSetOf<String>()
+            for (i in 0 until rows.length()) {
+                val row = rows.getJSONObject(i)
+                for (field in listOf("images", "icons")) {
+                    val group = row.optJSONObject(field) ?: continue
+                    for (key in group.keys()) paths.add(group.getString(key))
+                }
+            }
+            bundledPaths = paths
+            bundledThemes = parse(c, catalog, requireFiles = true)
+            bundledRevision = catalog.optString("updated")
+            Themes.patch = bundledThemes
+        } catch (e: Exception) {
+            android.util.Log.w("BaanTheme", "Cannot open built-in catalog", e)
+        }
+        val saved = File(dir(c), MANIFEST)
+        if (saved.exists()) runCatching {
+            val json = JSONObject(saved.readText())
+            if (json.optString("updated") >= bundledRevision) Themes.patch = merge(c, json)
+        }
+    }
+
+    private fun merge(c: Context, json: JSONObject): List<AppTheme> {
+        val remote = parse(c, json, requireFiles = true)
+        val rows = json.getJSONArray("themes")
+        val hidden = (0 until rows.length()).map { rows.getJSONObject(it) }
+            .filter { it.optBoolean("hidden") }.map { it.optString("id") }.toSet()
+        // A partial download or older mirror must never blank the offline gallery.
+        return (remote + bundledThemes.filterNot { it.id in hidden }).distinctBy { it.id }
+    }
+
+    private fun picture(c: Context, path: String): Img? {
+        if (path.isBlank()) return null
+        if (path in bundledPaths) return Img.Asset(path)
+        val file = localFile(c, path)
+        return if (file.length() > 0) Img.File(file.path) else null
     }
 
     /**
@@ -117,6 +155,7 @@ object ContentPatch {
         try {
             val (base, text) = fetchManifest() ?: return false
             val json = JSONObject(text)
+            if (json.optString("updated") < bundledRevision) return false
             val themes = json.optJSONArray("themes") ?: return false
             // download pictures that this phone doesn't have yet
             // (one broken picture must not stop the others)
@@ -127,6 +166,7 @@ object ContentPatch {
                     val imgs = t.optJSONObject(group) ?: continue
                     for (key in imgs.keys()) {
                         val path = imgs.getString(key)
+                        if (path in bundledPaths) continue
                         val local = localFile(app, path)
                         if (local.length() > 0) continue
                         try { download(base + path, local) } catch (_: Exception) {}
@@ -134,7 +174,7 @@ object ContentPatch {
                 }
             }
             val before = Themes.patch
-            val after = parse(app, json, requireFiles = true)
+            val after = merge(app, json)
             File(dir(app), MANIFEST).writeText(text)
             Themes.patch = after
             if (before != after) {
@@ -203,11 +243,7 @@ object ContentPatch {
             // a picture listed in the patch wins; otherwise keep the built-in one (when patching a built-in theme)
             fun img(key: String, fallbackKey: String? = null): Img? {
                 val path = imgs.optString(key).ifBlank { fallbackKey?.let { imgs.optString(it) }.orEmpty() }
-                if (path.isNotBlank()) {
-                    val f = localFile(c, path)
-                    return if (f.length() > 0) Img.File(f.path) else null
-                }
-                return null
+                return picture(c, path)
             }
 
             fun color(key: String, def: Int?): Int? =
@@ -217,10 +253,27 @@ object ContentPatch {
             if (wall == null) continue // a new theme needs at least its wallpaper
             if (requireFiles && imgs.has("wall") && img("wall") == null) continue // not downloaded yet
             val thumb = img("thumb", "wall") ?: base?.thumb ?: wall
+            val displayName = when (id) {
+                "novaduck3d" -> "Nova Duck 3D"
+                "snow3d" -> "หิมะ 3D"
+                else -> id
+            }
+            val description = when (id) {
+                "novaduck3d" -> "ผู้พันเป็ดนำทีมออกผจญภัยยามเช้า"
+                "snow3d" -> "กระท่อมกลางหิมะใต้แสงเหนือ"
+                "lotus" -> "ดอกบัวสีทองบนผืนน้ำสีเขียวเข้ม"
+                "talay" -> "น้ำทะเลใสแห่งอันดามัน"
+                "malai" -> "พวงมาลัยดอกไม้โทนอุ่น"
+                "wat" -> "แสงอรุณเหนือหลังคาวัด"
+                "thong" -> "ลายทองมงคลบนพื้นสีแดง"
+                "thungna" -> "ท้องทุ่งสีทองของไทย"
+                "doi" -> "ทะเลหมอกกลางขุนเขา"
+                else -> base?.desc.orEmpty()
+            }
             val theme = AppTheme(
                 id = id,
-                name = t.optString("name").ifBlank { base?.name ?: id },
-                desc = t.optString("desc").ifBlank { base?.desc.orEmpty() },
+                name = t.optString("name").takeUnless { it.isBlank() || it == id } ?: base?.name ?: displayName,
+                desc = t.optString("desc").ifBlank { description },
                 fontKey = t.optString("font").ifBlank { base?.fontKey ?: "itim" },
                 wall = wall,
                 thumb = thumb,
@@ -241,8 +294,7 @@ object ContentPatch {
                 fromPatch = base == null,
                 icons = t.optJSONObject("icons")?.let { ic ->
                     ic.keys().asSequence().mapNotNull { pkg ->
-                        val f = localFile(c, ic.optString(pkg))
-                        if (ic.optString(pkg).isNotBlank() && f.length() > 0) pkg to (Img.File(f.path) as Img) else null
+                        picture(c, ic.optString(pkg))?.let { pkg to it }
                     }.toMap()
                 } ?: emptyMap(),
             )

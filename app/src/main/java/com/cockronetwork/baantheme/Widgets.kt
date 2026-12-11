@@ -278,7 +278,7 @@ class WidgetPinnedReceiver : BroadcastReceiver() {
             Prefs.setPendingPin(c, themeId)
             val cb = Intent(c, WidgetPinnedReceiver::class.java).putExtra(ThemeActivity.EXTRA_THEME, themeId)
             val pi = PendingIntent.getBroadcast(
-                c, kind.ordinal * 10 + Themes.all.indexOfFirst { it.id == themeId }, cb,
+                c, (kind.name + "/" + themeId).hashCode(), cb,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             )
             val extras = Bundle().apply {

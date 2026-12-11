@@ -10,6 +10,7 @@ import android.widget.RemoteViews
 /** A picture: either built into the app, or a file that came with a content patch. */
 sealed class Img {
     data class Res(val id: Int) : Img()
+    data class Asset(val path: String) : Img()
     data class File(val path: String) : Img()
 
     /** decoded so that its longest side is about [maxSide] px */
@@ -23,13 +24,14 @@ sealed class Img {
 
     private fun decode(c: Context, o: BitmapFactory.Options): Bitmap? = when (this) {
         is Res -> BitmapFactory.decodeResource(c.resources, id, o)
+        is Asset -> c.assets.open(path).use { BitmapFactory.decodeStream(it, null, o) }
         is File -> BitmapFactory.decodeFile(path, o)
     }
 
     fun into(v: ImageView, maxSide: Int = 1080) {
         when (this) {
             is Res -> v.setImageResource(id)
-            is File -> v.setImageBitmap(bitmap(v.context, maxSide))
+            is Asset, is File -> v.setImageBitmap(bitmap(v.context, maxSide))
         }
     }
 
@@ -37,7 +39,7 @@ sealed class Img {
     fun into(c: Context, rv: RemoteViews, viewId: Int, maxSide: Int) {
         when (this) {
             is Res -> rv.setImageViewResource(viewId, id)
-            is File -> bitmap(c, maxSide)?.let { rv.setImageViewBitmap(viewId, it) }
+            is Asset, is File -> bitmap(c, maxSide)?.let { rv.setImageViewBitmap(viewId, it) }
         }
     }
 }
@@ -139,6 +141,19 @@ object Themes {
             if (p.isEmpty()) return builtIns
             val byId = p.associateBy { it.id }
             return builtIns.map { b -> byId[b.id]?.copy(widgetBg = b.widgetBg) ?: b } + p.filter { x -> builtIns.none { it.id == x.id } }
+        }
+
+    // New arrivals lead the gallery, while keeping the original theme IDs stable.
+    val gallery: List<AppTheme>
+        get() {
+            val firstCollection = listOf(
+                "novaduck3d", "snow3d", "lotus", "talay", "flowers", "wat",
+                "doi", "thong", "malai", "thungna", "future", "duck",
+                "mountain", "vintage", "sea"
+            )
+            val byId = all.associateBy { it.id }
+            val arrivals = byId.values.filter { it.id !in firstCollection }.asReversed()
+            return arrivals + firstCollection.mapNotNull { byId[it] }
         }
 
     fun byId(id: String?): AppTheme = all.firstOrNull { it.id == id } ?: all.first { it.id == "duck" }
