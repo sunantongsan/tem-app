@@ -34,8 +34,29 @@ class ScreensTest {
         File(out, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    private fun fakeApps() {
+        val app0 = org.robolectric.RuntimeEnvironment.getApplication()
+        val spm = org.robolectric.Shadows.shadowOf(app0.packageManager)
+        listOf("LINE" to "jp.naver.line.android", "Facebook" to "com.facebook.katana", "YouTube" to "com.google.android.youtube",
+            "Chrome" to "com.android.chrome", "Shopee" to "com.shopee.th", "กล้อง" to "com.android.camera", "แกลเลอรี" to "com.miui.gallery",
+            "นาฬิกา" to "com.android.deskclock", "รายชื่อ" to "com.android.contacts", "ข้อความ" to "com.android.mms",
+            "แผนที่" to "com.google.android.apps.maps", "Gmail" to "com.google.android.gm", "TikTok" to "com.zhiliaoapp.musically",
+            "ตั้งค่า" to "com.android.settings", "เครื่องคิดเลข" to "com.android.calculator2", "Play Store" to "com.android.vending",
+        ).forEach { (label, pkg) ->
+            val ri = android.content.pm.ResolveInfo().apply {
+                activityInfo = android.content.pm.ActivityInfo().apply {
+                    packageName = pkg; name = "$pkg.Main"; nonLocalizedLabel = label
+                    applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = pkg }
+                }
+                nonLocalizedLabel = label
+            }
+            spm.addResolveInfoForIntent(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), ri)
+        }
+    }
+
     @Test
     fun main() {
+        fakeApps()
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         snap(a, "main")
         val nav = a.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.nav)
@@ -74,23 +95,7 @@ class ScreensTest {
 
     @Test
     fun home() {
-        val app0 = org.robolectric.RuntimeEnvironment.getApplication()
-        val spm = org.robolectric.Shadows.shadowOf(app0.packageManager)
-        listOf("LINE" to "jp.naver.line.android", "Facebook" to "com.facebook.katana", "YouTube" to "com.google.android.youtube",
-            "Chrome" to "com.android.chrome", "Shopee" to "com.shopee.th", "กล้อง" to "com.android.camera", "แกลเลอรี" to "com.miui.gallery",
-            "นาฬิกา" to "com.android.deskclock", "รายชื่อ" to "com.android.contacts", "ข้อความ" to "com.android.mms",
-            "แผนที่" to "com.google.android.apps.maps", "Gmail" to "com.google.android.gm", "TikTok" to "com.zhiliaoapp.musically",
-            "ตั้งค่า" to "com.android.settings", "เครื่องคิดเลข" to "com.android.calculator2", "Play Store" to "com.android.vending",
-        ).forEach { (label, pkg) ->
-            val ri = android.content.pm.ResolveInfo().apply {
-                activityInfo = android.content.pm.ActivityInfo().apply {
-                    packageName = pkg; name = "$pkg.Main"; nonLocalizedLabel = label
-                    applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = pkg }
-                }
-                nonLocalizedLabel = label
-            }
-            spm.addResolveInfoForIntent(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), ri)
-        }
+        fakeApps()
         listOf("duck", "future", "flowers").forEach { id ->
             val app = org.robolectric.RuntimeEnvironment.getApplication()
             Prefs.setCurrentTheme(app, id)

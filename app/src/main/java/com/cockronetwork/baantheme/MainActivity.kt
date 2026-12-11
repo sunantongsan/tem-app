@@ -271,7 +271,11 @@ class ThemeAdapter(private val current: String? = null, private val onPick: (App
         val name: TextView = v.findViewById(R.id.name)
         val desc: TextView = v.findViewById(R.id.desc)
         val using: TextView = v.findViewById(R.id.using)
+        val icons: LinearLayout = v.findViewById(R.id.icons)
     }
+
+    /** themed icons of a few of the user's own apps, made once per theme */
+    private val iconCache = HashMap<String, List<android.graphics.Bitmap>>()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val v = LayoutInflater.from(parent.context).inflate(R.layout.item_theme, parent, false)
@@ -291,6 +295,17 @@ class ThemeAdapter(private val current: String? = null, private val onPick: (App
         h.name.typeface = ResourcesCompat.getFont(h.itemView.context, t.font)
         h.desc.text = t.desc
         h.using.visibility = if (t.id == current) View.VISIBLE else View.GONE
+        val c = h.itemView.context
+        val bmps = iconCache.getOrPut(t.id + "|" + t.iconPlate) {
+            try {
+                AppList.sample(c, 4).take(4).map { IconMaker.make(c, t, it.icon, it.component.packageName) }
+            } catch (e: Exception) { emptyList() }
+        }
+        h.icons.removeAllViews()
+        bmps.forEach { b ->
+            h.icons.addView(ImageView(c).apply { setImageBitmap(b) },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        }
         h.itemView.setOnClickListener { onPick(t) }
     }
 }

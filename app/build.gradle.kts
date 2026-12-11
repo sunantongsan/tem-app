@@ -11,13 +11,21 @@ android {
         applicationId = "com.cockronetwork.baantheme"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
-        versionName = "1.9.1"
+        versionCode = 17
+        versionName = "1.9.2"
         // AdMob App ID — ตอนนี้เป็นรหัสทดสอบของ Google, เปลี่ยนเป็นของจริงตอนขึ้น Play Store
         manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
     }
 
     signingConfigs {
+        // the same debug key on every build (GitHub Actions makes a new one each run otherwise,
+        // and a phone refuses to update an app signed with a different key)
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         // ถ้าตั้ง secret ไว้ใน GitHub (KEYSTORE_BASE64 ฯลฯ) จะเซ็น release ให้อัตโนมัติ
         val ksFile = rootProject.file("release.keystore")
         if (ksFile.exists()) {
