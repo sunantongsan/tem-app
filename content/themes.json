@@ -9,7 +9,7 @@
         "almanac": "lotus/almanac_20261211050022.webp",
         "vignette": "lotus/vignette_20261211050022.webp",
         "scene": "lotus/scene_20261211050022.webp",
-        "plate": "lotus/plate_20261211050022.webp"
+        "plate": "lotus/plate_20261211120927.webp"
       },
       "ink": "#FFFFFF",
       "calendarInk": "#FFFFFF",
@@ -28,7 +28,7 @@
         "almanac": "malai/almanac_20261211050116.webp",
         "vignette": "malai/vignette_20261211050116.webp",
         "scene": "malai/scene_20261211050116.webp",
-        "plate": "malai/plate_20261211050116.webp"
+        "plate": "malai/plate_20261211120927.webp"
       },
       "ink": "#2B1A10",
       "calendarInk": "#2B1A10",
@@ -47,7 +47,7 @@
         "almanac": "thong/almanac_20261211050116.webp",
         "vignette": "thong/vignette_20261211050116.webp",
         "scene": "thong/scene_20261211050116.webp",
-        "plate": "thong/plate_20261211050116.webp"
+        "plate": "thong/plate_20261211120927.webp"
       },
       "ink": "#FFFFFF",
       "calendarInk": "#FFFFFF",
@@ -66,7 +66,7 @@
         "almanac": "wat/almanac_20261211050117.webp",
         "vignette": "wat/vignette_20261211050117.webp",
         "scene": "wat/scene_20261211050117.webp",
-        "plate": "wat/plate_20261211050117.webp"
+        "plate": "wat/plate_20261211120928.webp"
       },
       "ink": "#FFFFFF",
       "calendarInk": "#FFFFFF",
@@ -85,7 +85,7 @@
         "almanac": "thungna/almanac_20261211050311.webp",
         "vignette": "thungna/vignette_20261211050311.webp",
         "scene": "thungna/scene_20261211050311.webp",
-        "plate": "thungna/plate_20261211050311.webp"
+        "plate": "thungna/plate_20261211120928.webp"
       },
       "ink": "#FFFFFF",
       "calendarInk": "#FFFFFF",
@@ -104,7 +104,7 @@
         "almanac": "talay/almanac_20261211050402.webp",
         "vignette": "talay/vignette_20261211050402.webp",
         "scene": "talay/scene_20261211050402.webp",
-        "plate": "talay/plate_20261211050402.webp"
+        "plate": "talay/plate_20261211120928.webp"
       },
       "ink": "#2B1A10",
       "calendarInk": "#2B1A10",
@@ -123,7 +123,7 @@
         "almanac": "doi/almanac_20261211050440.webp",
         "vignette": "doi/vignette_20261211050440.webp",
         "scene": "doi/scene_20261211050440.webp",
-        "plate": "doi/plate_20261211050440.webp"
+        "plate": "doi/plate_20261211120928.webp"
       },
       "ink": "#2B1A10",
       "calendarInk": "#2B1A10",
@@ -134,5 +134,5 @@
       "font": "mali"
     }
   ],
-  "updated": "20261211050440"
+  "updated": "20261211120928"
 }

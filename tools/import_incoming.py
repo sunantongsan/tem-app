@@ -37,19 +37,48 @@ SLOTS = {
     "20": ["com.kasikorn.retail.mbanking.wap", "com.scb.phone", "ktbcs.netbank", "com.bbl.mobilebanking", "com.krungsri.kma", "com.ktb.customer.qr"],
 }
 
-# the first 10 planned themes: Thai name, font, symbol colour on the frame
+# the first 10 planned themes: Thai name, font, symbol colour, colour inside a ring-shaped frame
 KNOWN = {
-    "lotus": ("ดอกบัวทอง", "charm_bold", "#FFE3A1"),
-    "malai": ("พวงมาลัย", "mali", "#C25A12"),
-    "wat": ("วัดยามเช้า", "charm_bold", "#F6D27A"),
-    "thong": ("ทองมงคล", "kanit_light", "#FFE08A"),
-    "thungna": ("ทุ่งนาไทย", "itim", "#4A2A12"),
-    "talay": ("ทะเลอันดามัน", "mitr", "#FFFFFF"),
-    "doi": ("ดอยหมอก", "mali", "#FFFFFF"),
-    "orchid": ("กล้วยไม้ม่วง", "kanit_light", "#FFFFFF"),
-    "benjarong": ("เบญจรงค์", "charm_bold", "#1F4FA8"),
-    "koi": ("ปลาคาร์ฟมงคล", "itim", "#F7A23A"),
+    "lotus": ("ดอกบัวทอง", "charm_bold", "#FFE3A1", "#0F4A44"),
+    "malai": ("พวงมาลัย", "mali", "#C25A12", "#FFF6E6"),
+    "wat": ("วัดยามเช้า", "charm_bold", "#F6D27A", "#1E2A5A"),
+    "thong": ("ทองมงคล", "kanit_light", "#FFE08A", "#8E1616"),
+    "thungna": ("ทุ่งนาไทย", "itim", "#4A2A12", "#F3E3B5"),
+    "talay": ("ทะเลอันดามัน", "mitr", "#FFFFFF", "#1BA7B4"),
+    "doi": ("ดอยหมอก", "mali", "#FFFFFF", "#6C8FC4"),
+    "orchid": ("กล้วยไม้ม่วง", "kanit_light", "#FFFFFF", "#7B4BB0"),
+    "benjarong": ("เบญจรงค์", "charm_bold", "#1F4FA8", "#FFFFFF"),
+    "koi": ("ปลาคาร์ฟมงคล", "itim", "#F7A23A", "#2F3A40"),
 }
+
+
+def fill_ring(src: Path, colour: str, out: Path) -> Path:
+    """A frame drawn as a ring (see-through middle) gets a solid inside, so the app's
+    symbol on it stays readable over any wallpaper. Frames with a solid middle are kept."""
+    from PIL import Image, ImageDraw, ImageFilter
+    im = Image.open(src).convert("RGBA")
+    w, h = im.size
+    a = im.getchannel("A")
+    if a.getpixel((w // 2, h // 2)) > 128:
+        return src  # already has a surface in the middle
+    hole = a.point(lambda v: 255 if v < 128 else 0)
+    ImageDraw.floodfill(hole, (w // 2, h // 2), 128)
+    inside = hole.point(lambda v: 255 if v == 128 else 0)
+    if inside.getbbox() is None or inside.getpixel((0, 0)) == 255:
+        return src  # the middle reaches the edge: not a ring
+    inside = inside.filter(ImageFilter.MaxFilter(9))  # tuck under the ring's inner edge
+    r, g, b = (int(colour[i:i + 2], 16) for i in (1, 3, 5))
+    base = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    # soft top-light gradient for a richer surface
+    grad = Image.new("RGBA", (w, h))
+    gd = ImageDraw.Draw(grad)
+    for y in range(h):
+        k = 1.18 - 0.36 * y / h
+        gd.line([(0, y), (w, y)], fill=(min(255, int(r * k)), min(255, int(g * k)), min(255, int(b * k)), 255))
+    base.paste(grad, (0, 0), inside)
+    base.alpha_composite(im)
+    base.save(out)
+    return out
 
 PICS = (".png", ".jpg", ".jpeg", ".webp")
 
@@ -69,7 +98,7 @@ def main():
     for d in sorted(p for p in INCOMING.iterdir() if p.is_dir()):
         tid = d.name.strip().lower()
         args = [sys.executable, str(ROOT / "tools" / "make_theme.py"), "--id", tid]
-        name, font, ink = KNOWN.get(tid, (None, None, None))
+        name, font, ink, inside = KNOWN.get(tid, (None, None, None, None))
         nt = d / "name.txt"
         if nt.exists() and nt.read_text(encoding="utf-8").strip():
             name = nt.read_text(encoding="utf-8").strip().splitlines()[0]
@@ -79,7 +108,9 @@ def main():
         wall = find(d, "wall")
         frame = find(d, "frame")
         if wall: args += ["--wall", str(wall)]
-        if frame: args += ["--plate", str(frame)]
+        if frame:
+            frame = fill_ring(frame, inside or "#2B2B3A", d / "_frame_filled.png")
+            args += ["--plate", str(frame)]
         icons = 0
         for num, pkgs in SLOTS.items():
             f = find(d, num) or find(d, str(int(num)))
