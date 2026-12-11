@@ -1,3 +1,24 @@
 {
-  "themes": []
+  "themes": [
+    {
+      "id": "lotus",
+      "images": {
+        "wall": "lotus/wall_20261211050022.webp",
+        "thumb": "lotus/thumb_20261211050022.webp",
+        "banner": "lotus/banner_20261211050022.webp",
+        "almanac": "lotus/almanac_20261211050022.webp",
+        "vignette": "lotus/vignette_20261211050022.webp",
+        "scene": "lotus/scene_20261211050022.webp",
+        "plate": "lotus/plate_20261211050022.webp"
+      },
+      "ink": "#FFFFFF",
+      "calendarInk": "#FFFFFF",
+      "panel": "#131810",
+      "accent": "#DB9E45",
+      "iconInk": "#FFE3A1",
+      "name": "ดอกบัวทอง",
+      "font": "charm_bold"
+    }
+  ],
+  "updated": "20261211050022"
 }
