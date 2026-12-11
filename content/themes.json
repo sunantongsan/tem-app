@@ -132,7 +132,26 @@
       "iconInk": "#FFFFFF",
       "name": "ดอยหมอก",
       "font": "mali"
+    },
+    {
+      "id": "novaduck3d",
+      "images": {
+        "wall": "novaduck3d/wall_20261211060419.webp",
+        "thumb": "novaduck3d/thumb_20261211060419.webp",
+        "banner": "novaduck3d/banner_20261211060419.webp",
+        "almanac": "novaduck3d/almanac_20261211060419.webp",
+        "vignette": "novaduck3d/vignette_20261211060419.webp",
+        "scene": "novaduck3d/scene_20261211060419.webp",
+        "plate": "novaduck3d/plate_20261211060419.webp"
+      },
+      "ink": "#2B1A10",
+      "calendarInk": "#2B1A10",
+      "panel": "#433919",
+      "accent": "#FDC407",
+      "iconInk": "#FFFFFF",
+      "name": "novaduck3d",
+      "font": "itim"
     }
   ],
-  "updated": "20261211120928"
+  "updated": "20261211060419"
 }
